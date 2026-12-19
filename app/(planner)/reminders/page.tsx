@@ -1,0 +1,14 @@
+import type { Metadata } from 'next'
+import { PageHeader } from '@/components/planner/page-header'
+import { ReminderList } from '@/components/reminders/reminder-list'
+
+export const metadata: Metadata = { title: 'Reminders' }
+
+export default function RemindersPage() {
+  return (
+    <>
+      <PageHeader title="Reminders" description="Gentle nudges before the things that matter." />
+      <ReminderList />
+    </>
+  )
+}

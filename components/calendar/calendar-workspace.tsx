@@ -1,0 +1,36 @@
+'use client'
+
+import { useState } from 'react'
+import { ChevronLeft, ChevronRight, Flower2, Sprout } from 'lucide-react'
+import { WeekGrid } from './week-grid'
+import { DailyPlanner } from './daily-planner'
+import { MonthCards } from './month-calendar'
+import { usePlanner } from '@/components/planner/planner-provider'
+import { Button } from '@/components/ui/button'
+import { addDays, addMonths, formatDate, getWeekDays } from '@/lib/planner/date'
+
+type View = 'day' | 'week' | 'month'
+
+export function CalendarWorkspace() {
+  const [view,setView] = useState<View>('month')
+  const {today,selectedDate,setSelectedDate,events,isLoading} = usePlanner()
+  const week=getWeekDays(selectedDate)
+  const move=(step:number)=>setSelectedDate(view==='month' ? addMonths(selectedDate,step*12) : addDays(selectedDate,step*(view==='week'?7:1)))
+  const shortDate=(d:string)=>formatDate(d,{month:'short',day:'numeric'})
+  const heading=view==='week' ? shortDate(week[0])+' – '+shortDate(week[6]) : formatDate(selectedDate,view==='month'?{year:'numeric'}:{weekday:'long',month:'short',day:'numeric'})
+  return <section className={'calendar-paper calendar-'+view}>
+    <div className="calendar-tools">
+      <div role="group" aria-label="Calendar view" className="flex rounded-xl bg-muted p-1">
+        {(['day','week','month'] as const).map(v=><Button size="sm" key={v} variant={view===v?'default':'ghost'} aria-pressed={view===v} onClick={()=>setView(v)} className="capitalize">{v}</Button>)}
+      </div>
+      <div className="flex items-center">
+        <Button size="icon-sm" variant="ghost" aria-label="Previous period" onClick={()=>move(-1)}><ChevronLeft /></Button>
+        <Button size="sm" variant="ghost" onClick={()=>setSelectedDate(today)}>Today</Button>
+        <Button size="icon-sm" variant="ghost" aria-label="Next period" onClick={()=>move(1)}><ChevronRight /></Button>
+      </div>
+    </div>
+    {view!=='day' && <h2 className="period-title"><Sprout size={20} aria-hidden="true"/>{heading}<Flower2 size={16} aria-hidden="true"/></h2>}
+    {isLoading ? <p role="status">Loading schedule…</p> : view==='week' ?
+      <WeekGrid days={week} events={events} today={today} openDay={day=>{setSelectedDate(day);setView('day')}} /> : view==='month' ? <MonthCards openDay={day=>{setSelectedDate(day);setView('day')}} /> : <DailyPlanner key={selectedDate}/>}
+  </section>
+}

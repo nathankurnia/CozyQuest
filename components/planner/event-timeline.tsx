@@ -1,0 +1,90 @@
+'use client'
+
+import { useState } from 'react'
+import { Bell, MapPin, Trash2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { TONE_STYLES, getCategory } from '@/lib/planner/categories'
+import { formatDuration, formatTime, timeToMinutes } from '@/lib/planner/date'
+import type { PlannerEvent } from '@/lib/planner/types'
+import { cn } from '@/lib/utils'
+import { CategoryChip } from './category-chip'
+import { usePlanner } from './planner-provider'
+
+export function EventTimeline({ events, isToday }: { events: PlannerEvent[]; isToday: boolean }) {
+  const [nowMinutes] = useState(() => {
+    const now = new Date()
+    return now.getHours() * 60 + now.getMinutes()
+  })
+
+  return (
+    <ol className="flex flex-col gap-3">
+      {events.map((event) => {
+        const start = timeToMinutes(event.start)
+        const end = timeToMinutes(event.end)
+        const status = !isToday ? 'upcoming' : nowMinutes >= end ? 'past' : nowMinutes >= start ? 'now' : 'upcoming'
+        return <EventRow key={event.id} event={event} status={status} />
+      })}
+    </ol>
+  )
+}
+
+function EventRow({ event, status }: { event: PlannerEvent; status: 'past' | 'now' | 'upcoming' }) {
+  const { deleteEvent } = usePlanner()
+  const tone = TONE_STYLES[getCategory(event.categoryId).tone]
+  const duration = timeToMinutes(event.end) - timeToMinutes(event.start)
+
+  return (
+    <li className={cn('group flex gap-3 sm:gap-4', status === 'past' && 'opacity-60')}>
+      <div className="w-16 shrink-0 pt-3 text-right sm:w-20">
+        <p className="text-sm font-extrabold tabular-nums text-foreground">{formatTime(event.start)}</p>
+        <p className="text-xs font-semibold text-muted-foreground">{formatDuration(duration)}</p>
+      </div>
+      <div
+        className={cn(
+          'relative flex min-w-0 flex-1 items-start gap-3 rounded-2xl border-l-4 bg-background/70 px-4 py-3',
+          tone.bar,
+          status === 'now' && 'bg-accent/35 ring-1 ring-accent',
+        )}
+      >
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-bold leading-snug text-pretty">{event.title}</h3>
+            {status === 'now' && (
+              <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
+                Now
+              </span>
+            )}
+          </div>
+          <p className="mt-0.5 text-sm text-muted-foreground tabular-nums">
+            {formatTime(event.start)} – {formatTime(event.end)}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <CategoryChip categoryId={event.categoryId} />
+            {event.location && (
+              <span className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+                <MapPin className="size-3.5" aria-hidden="true" />
+                {event.location}
+              </span>
+            )}
+            {event.reminderMinutes !== null && (
+              <span className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+                <Bell className="size-3.5" aria-hidden="true" />
+                <span className="sr-only">Reminder</span>
+                {event.reminderMinutes >= 60 ? `${event.reminderMinutes / 60}h` : `${event.reminderMinutes}m`} before
+              </span>
+            )}
+          </div>
+        </div>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="rounded-lg text-muted-foreground hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+          onClick={() => deleteEvent(event.id)}
+          aria-label={`Delete event: ${event.title}`}
+        >
+          <Trash2 aria-hidden="true" />
+        </Button>
+      </div>
+    </li>
+  )
+}

@@ -1,0 +1,9 @@
+'use client'
+import Link from 'next/link'
+import {usePathname} from 'next/navigation'
+import {useGame} from './game-provider'
+import {Coins,Star,ArrowRight} from 'lucide-react'
+export function GameStats(){const {game,level}=useGame();return <div className="flex flex-wrap items-center gap-3 text-sm font-bold text-[#344F3E]"><span className="flex items-center gap-1 rounded-full bg-[#fff0c7] px-3 py-1.5"><Coins className="size-4"/>{game.coins} coins</span><span className="flex items-center gap-1 rounded-full bg-[#e1eee0] px-3 py-1.5"><Star className="size-4"/>Level {level} · {game.xp} XP</span></div>}
+export function GameHeader({title,description}:{title:string;description:string}){return <header className="mb-6 flex flex-wrap items-start justify-between gap-4"><div><p className="mb-1 text-sm font-semibold text-[#75947e]">Your little world 🌿</p><h1 className="text-3xl font-extrabold text-[#344F3E]">{title}</h1><p className="mt-1 text-sm text-[#647868]">{description}</p></div><GameStats/></header>}
+export function GameNav(){const admin=usePathname().startsWith('/admin/');return <div className="mt-6 flex flex-wrap gap-3">{admin && <Link className="rounded-xl border p-2 font-semibold" href="/admin">Admin</Link>}{[{href:'/room',text:'My Room'},{href:'/character',text:'Character'},{href:'/shop',text:'Furniture Shop'},{href:'/quests',text:'Daily Quests'}].map(i=><Link key={i.href} href={admin ? '/admin'+i.href : i.href} className="inline-flex items-center gap-1 rounded-xl border border-[#d5dacd] bg-[#fffaf0] px-4 py-2 text-sm font-bold text-[#46634c] hover:bg-[#e4edde]">{i.text}<ArrowRight className="size-3"/></Link>)}</div>}
+export function GameCard({children,className=''}:{children:React.ReactNode;className?:string}){return <section className={`rounded-[24px] border border-[#e4dcc7] bg-[#fffcf5] p-5 shadow-sm ${className}`}>{children}</section>}

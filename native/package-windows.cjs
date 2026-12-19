@@ -1,0 +1,12 @@
+const fs=require('node:fs'),path=require('node:path')
+if(process.platform!=='win32')throw Error('Build the Windows package on Windows')
+const target=path.resolve('release/CozyQuest-Windows')
+fs.mkdirSync(target,{recursive:true})
+fs.cpSync(path.dirname(require('electron')),target,{recursive:true})
+fs.copyFileSync(path.join(target,'electron.exe'),path.join(target,'CozyQuest.exe'))
+fs.unlinkSync(path.join(target,'electron.exe'))
+const app=path.join(target,'resources/app')
+fs.cpSync('native/windows',app,{recursive:true})
+fs.rmSync(path.join(app,'ui'),{recursive:true,force:true})
+fs.cpSync('.native-build/out',path.join(app,'ui'),{recursive:true})
+

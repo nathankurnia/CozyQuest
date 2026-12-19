@@ -1,0 +1,34 @@
+{
+  "hair": [
+    "classic",
+    "ponytail",
+    "twin-tails",
+    "long-straight",
+    "soft-bob",
+    "short",
+    "wavy"
+  ],
+  "eyes": [
+    "brown",
+    "cat-eye",
+    "wide-brown",
+    "droopy",
+    "almond",
+    "sleepy",
+    "sparkling"
+  ],
+  "rooms": [
+    "default-room",
+    "celestial-dream-room",
+    "japanese-herbal-room",
+    "plant-filled-room",
+    "victorian-elegant-room",
+    "warm-orange-room"
+  ],
+  "faces": [
+    "gentle",
+    "dreamy",
+    "relaxed",
+    "bright"
+  ]
+}

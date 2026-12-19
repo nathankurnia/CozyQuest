@@ -1,0 +1,4 @@
+{
+  "enabled": false,
+  "routes": ["/character", "/room", "/shop", "/quests"]
+}

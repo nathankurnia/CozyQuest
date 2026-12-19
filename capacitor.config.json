@@ -1,0 +1,10 @@
+{
+  "appId": "com.cozyquest.planner",
+  "appName": "CozyQuest",
+  "webDir": ".native-build/out",
+  "plugins": {
+    "CapacitorSQLite": {
+      "iosDatabaseLocation": "Library/CapacitorDatabase"
+    }
+  }
+}

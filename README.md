@@ -1,0 +1,47 @@
+# CozyQuest Scheduling App + Game Prototype
+
+This project is based on the uploaded nature-themed design `project (1).zip`, preserving its illustration assets, dashboard hero, navigation style, and forest/cream palette. Game prototype pages are integrated from the previous SchedulingApp prototype.
+
+## Local start (no Vercel required)
+
+Requires Node.js 20.9+ and npm or pnpm.
+
+```sh
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. For production, run `npm run build && npm start`.
+
+## Features
+
+- Scheduling: dashboard, calendar, tasks, reminders, settings, shared study and work categories.
+- Game: character customizer, starter room and click-to-place grid editor, coins/XP from tasks, furniture shop, housing tiers, room palette themes, daily quests.
+- Persistent demo state is saved to browser localStorage; it does not sync between devices or provide authenticated accounts.
+
+## Spotify player
+
+Shows the current song with previous, play/pause and next. It controls Spotify on whichever device is already playing; it does not play audio itself. The owner of the Spotify developer app needs Premium, and so does anyone using the playback controls.
+
+1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and select **Web API**.
+2. Add the Redirect URIs you need, exactly as written (Spotify does not accept `localhost`):
+   - `http://127.0.0.1:3000/spotify/callback` for local web and Windows
+   - `com.cozyquest.planner://spotify/callback` for iOS
+   - `https://your-domain/spotify/callback` if you host the web app
+3. Add the Client ID to `.env.local`, then restart `npm run dev`. No client secret is needed.
+
+   ```sh
+   NEXT_PUBLIC_SPOTIFY_CLIENT_ID=your_client_id
+   ```
+
+4. Select **Connect Spotify** in the player or in Settings.
+
+The Client ID is built into the app, so rebuild the Windows and iOS apps after changing it. To let someone else sign in, add their Spotify account under **User Management** in the dashboard. Spotify asks for a new sign-in after 180 days.
+
+## Limitations
+
+- Room scene and character are SVG prototypes, not finished hand-drawn sprite art.
+- Room editor is grid-click placement, not full drag-and-drop.
+- No working character walk/sit/sleep animations, server-backed economy, auth, push notifications or multiplayer.
+- Game rewards are for prototyping only and can be manipulated in local browser storage.
+- No hosting provider dependency; self-host via Node.js.

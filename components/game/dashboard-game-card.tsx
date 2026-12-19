@@ -1,0 +1,6 @@
+'use client'
+import Link from 'next/link'
+import {Chibi} from './chibi'
+import {useGame} from './game-provider'
+import {TIERS} from '@/lib/game/types'
+export function DashboardGameCard(){const {game,level}=useGame();if(!game.enabled)return null;return <section className="relative overflow-hidden rounded-[24px] border border-[#d8e0d1] bg-[#e7efe2] p-5 lg:col-span-12"><div className="flex flex-wrap items-center justify-between gap-4"><div className="max-w-lg"><p className="text-xs font-bold uppercase tracking-wider text-[#79967c]">Your cozy corner</p><h2 className="mt-1 text-xl font-extrabold text-[#33583c]">Welcome home, {game.appearance.name}! 🌱</h2><p className="mt-2 text-sm text-[#617d64]">Complete real-life tasks, earn coins, and make your home your own. No rush.</p><p className="mt-3 text-sm font-bold text-[#426249]">🪙 {game.coins} coins · ⭐ Level {level} · 🏡 {TIERS[game.tier-1].name}</p><div className="mt-3 flex flex-wrap gap-2"><Link href="/room" className="rounded-xl bg-[#496c50] px-4 py-2 text-sm font-bold text-white">Visit my room</Link><Link href="/character" className="rounded-xl bg-white px-4 py-2 text-sm font-bold text-[#496c50]">Edit character</Link></div></div><div className="mx-auto h-40 w-32 overflow-hidden"><Chibi appearance={game.appearance} size={135}/></div></div></section>}
