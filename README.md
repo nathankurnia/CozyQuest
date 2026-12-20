@@ -15,7 +15,8 @@ Open http://localhost:3000. For production, run `npm run build && npm start`.
 
 ## Features
 
-- Scheduling: dashboard, calendar, tasks, reminders, settings, shared study and work categories.
+- Scheduling: dashboard, calendar (from 2025 up to two years ahead), tasks, reminders, settings, built-in and custom categories.
+- Events can repeat every month or every year on a chosen day, for things like bills and birthdays.
 - Game: character customizer, starter room and click-to-place grid editor, coins/XP from tasks, furniture shop, housing tiers, room palette themes, daily quests.
 - Persistent demo state is saved to browser localStorage; it does not sync between devices or provide authenticated accounts.
 

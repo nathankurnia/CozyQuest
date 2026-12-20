@@ -219,7 +219,7 @@ main:has(.calendar-week)>div {display:flex;flex-direction:column;height:100%}
 /* Notebook cover, cloth binding, washi corners and ruled writing surface. */
 .calendar-paper,.activity-book {position:relative;isolation:isolate;border:1px solid #b4a58a;border-left:9px solid #65765b;border-radius:10px 22px 19px 8px;background-color:#faf5e7;box-shadow:inset 4px 0 0 #d4cbb8,0 3px 0 #e4d8bf,0 5px 0 #bcad92,0 8px 16px #59453014}
 .calendar-paper:before,.activity-book:before {content:'';position:absolute;pointer-events:none;top:-5px;right:8%;width:58px;height:13px;transform:rotate(4deg);background:repeating-linear-gradient(115deg,#a9b79699 0 5px,#e1e8ceaa 5px 9px);border-inline:2px dotted #f5f0df}
-.calendar-paper .period-title,.activity-book h2 {min-height:3rem;padding:4px 6rem 4px 8px;margin:.65rem 0;background: url('/images/calendar-matcha-hedgehog.webp') right center/auto 100% no-repeat,linear-gradient(100deg,#dde6ca,#f9f3e300 83%);background-blend-mode:multiply;border-radius:6px 18px 6px 12px}
+.calendar-paper .period-title {min-height:3rem;padding:4px 6rem 4px 8px;margin:.65rem 0;background: url('/images/calendar-matcha-hedgehog.webp') right center/auto 100% no-repeat,linear-gradient(100deg,#dde6ca,#f9f3e300 83%);background-blend-mode:multiply;border-radius:6px 18px 6px 12px}
 .hour-sheet {background:#fffaf0;border:1px solid #c8bda4;border-radius:10px;padding:.55rem;box-shadow:0 2px 0 #e4d9c2}
 .hour-table td,.week-column {background-color:#fffaf0;background-image:radial-gradient(#bcba9c77 .65px,transparent .8px);background-size:8px 8px}
 .hour-table td {border-bottom-style:dashed}.hour-key{justify-content:flex-start}.hour-table th{font-weight:650;background:#e7ead9}.day-hours th[rowspan]{font-family:var(--font-display);color:#5a5139;background:linear-gradient(105deg,#ecdcba,#f6e9d0)}
@@ -238,13 +238,12 @@ main:has(.calendar-week)>div {display:flex;flex-direction:column;height:100%}
 
 .month-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}
 .month-note{border:1px solid #c7bda0;border-radius:9px 15px 9px 12px;padding:.65rem;background:#fffaf0;box-shadow:0 2px 0 #e1d6bb}
-.month-note h3,.hour-sheet .hour-key,.activity-date-heading{display:flex;align-items:center;min-height:2.6rem;padding-right:5.5rem;background:url('/images/calendar-stationery.webp') right center/auto 100% no-repeat}
+.month-note h3,.hour-sheet .hour-key{display:flex;align-items:center;min-height:2.6rem;padding-right:5.5rem;background:url('/images/calendar-stationery.webp') right center/auto 100% no-repeat}
 .month-note h3{margin-bottom:.35rem;font:600 1.2rem var(--font-display);color:var(--primary);border-bottom:1px dashed var(--cat-sage)}
 .month-note-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
 .month-note-days strong{font-size:.7rem;color:var(--muted-foreground)}.month-note-days button{position:relative;min-height:2rem;font-size:.85rem;border-radius:6px}.month-note-days button:hover{background:var(--secondary)}.month-note-days [aria-current=date]{background:var(--primary);color:var(--card)}.month-note-days [data-busy=true]:after{content:'';position:absolute;bottom:2px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:currentColor}
-.week-grid-head>span{background:url('/images/calendar-stationery.webp') center bottom/auto 46% no-repeat}
-.activity-book .week-note small{display:flex;align-items:center;min-height:1.65rem;width:100%;padding-right:3.1rem;background:url('/images/activity-notebook-cat.webp') right center/auto 100% no-repeat}
-.activity-date-heading{background-image:url('/images/activity-notebook-cat.webp')}
+.activity-book .week-note small{display:flex;align-items:center;min-height:1.65rem;width:100%}
+.activity-date-heading{display:flex;align-items:center;min-height:2rem}
 
 html[data-theme="coast"] {
   --background:#efeaf7;
@@ -288,13 +287,13 @@ html[data-theme="coast"] {
 }
 [data-theme=coast] aside.bg-sidebar>img,
 [data-theme=coast] aside.bg-sidebar>div[aria-hidden=true] {display:none}
-[data-theme=coast] :is(.paper,[aria-labelledby=greeting],.calendar-paper,.activity-book,.month-note,.week-note,.hour-sheet,.calendar-day) {border-color:var(--border);background-color:var(--card)}
+[data-theme=coast] :is(.paper,[aria-labelledby=greeting],.calendar-paper,.activity-book,.month-note,.week-note,.hour-sheet) {border-color:var(--border);background-color:var(--card)}
 [data-theme=coast] [aria-labelledby=greeting]>div[aria-hidden=true] {background:linear-gradient(100deg,#fff3faed,#faeafa99 43%,transparent 77%)}
 [data-theme=coast] :is(h1,h2,.paper h3,.paper p.font-display) {color:var(--foreground)}
 [data-theme=coast] :is(.paper header span.bg-\[\#dfe6cf\],.week-grid-head,.month-note-days button:hover,.week-note strong) {background-color:var(--muted)}
-[data-theme=coast] :is(.week-column,.week-grid-scroll,.week-times,.daily-top,.daily-page) {background-color:var(--card)}
+[data-theme=coast] :is(.week-column,.week-grid-scroll,.week-times,.daily-top) {background-color:var(--card)}
 [data-theme=coast] .daily-page {--sage:#79619b;--ink:#57416e;--line:#c8b7db}
-[data-theme=coast] :is(.calendar-paper .period-title,.activity-book h2) {background-image:url('/images/lavender-coast.webp');background-size:cover;background-position:center;background-blend-mode:normal}
+[data-theme=coast] .calendar-paper .period-title {background-image:url('/images/lavender-coast.webp');background-size:cover;background-position:center;background-blend-mode:normal}
 [data-theme=coast] .period-title:after {border:0}
 [data-theme=coast] .week-grid-head [data-today=true] {background:var(--primary)}
 
@@ -303,7 +302,7 @@ html[data-theme="coast"] {
   background-position:center 5%;
 }
 [data-theme=coast] body>nav {background-position:center 90%}
-[data-theme=coast] :is(.month-note h3,.week-grid-head>span) {
+[data-theme=coast] .month-note h3 {
   background-image:url('/images/coast-calendar.webp');
 }
 [data-theme=coast] .daily-top h2::after {
@@ -313,9 +312,6 @@ html[data-theme="coast"] {
   width:1.15em;
   height:.95em;
   background:url('/images/coast-calendar.webp') center/contain no-repeat;
-}
-[data-theme=coast] :is(.activity-book .week-note small,.activity-date-heading) {
-  background-image:url('/images/coast-activities.webp');
 }
 [data-theme=coast] .activity-book .week-note small {min-height:2.1rem}
 [data-theme=coast] :is(.activity-book,.calendar-paper)::before {
@@ -350,7 +346,7 @@ html[data-theme=orchard] {
 [data-theme=orchard] :is(.calendar-paper,.activity-book,.month-note,.week-note,.paper,.week-column,.week-times) {background-color:var(--card);border-color:var(--border)}
 [data-theme=orchard] :is(.week-grid-head,.week-note strong,.paper header span[aria-hidden=true]) {background-color:var(--muted)}
 [data-theme=orchard] .daily-page {--sage:#974925;--ink:#743918;--line:#d3a87a}
-[data-theme=orchard] :is(.calendar-paper .period-title,.activity-book h2) {background:linear-gradient(90deg,#ffecd1 12%,#ffecd1bf 45%,transparent 85%),url('/images/autumn-orchard.webp') center 62%/cover}
+[data-theme=orchard] .calendar-paper .period-title {background:linear-gradient(90deg,#ffecd1 12%,#ffecd1bf 45%,transparent 85%),url('/images/autumn-orchard.webp') center 62%/cover}
 [data-theme=orchard] .period-title:after {border:0}
 
 html[data-period] :is(body>header,body>nav,aside.bg-sidebar) {
@@ -360,11 +356,9 @@ html[data-period] :is(body>header,body>nav,aside.bg-sidebar) {
 html[data-period] :is(body>header,body>nav) {background-size:cover;background-position:center 7%}
 html[data-period] body>nav {background-position:center 86%}
 html[data-period] aside.bg-sidebar>img,html[data-period] aside.bg-sidebar>div[aria-hidden=true]{display:none}
-html[data-period] :is(.calendar-paper .period-title,.activity-book h2) {background:linear-gradient(90deg,var(--card),transparent 90%),var(--art-scene) center/cover}
-html[data-period] :is(.month-note h3,.week-grid-head>span) {background-image:var(--art-calendar)}
+html[data-period] .calendar-paper .period-title {background:linear-gradient(90deg,var(--card),transparent 90%),var(--art-scene) center/cover}
+html[data-period] .month-note h3 {background-image:var(--art-calendar)}
 html[data-period] .daily-top h2::after {content:'';display:inline-block;width:1.15em;height:.7em;border-radius:12px;background:var(--art-calendar) center/cover}
-html[data-period] :is(.activity-book .week-note small,.activity-date-heading) {background-image:var(--art-activities);min-height:2rem;padding-right:4rem}
-html[data-period] .activity-book .week-note small {background-size:3.5rem auto}
 html[data-period=morning] {--background:#fae8df;--card:#fff8f1}
 html[data-period=night] {
   color-scheme:dark;
@@ -376,13 +370,13 @@ html[data-period=night] {
 }
 html[data-period=night][data-theme=orchard]{--primary:#ffc188;--card:#30252b;--background:#1d181e;--muted:#46333a;--secondary:#574034}
 html[data-period=night][data-theme=forest]{--primary:#acdabc;--card:#1d3033;--background:#101f25;--muted:#30464b;--secondary:#334e49}
-html[data-period=night] :is(.paper,.calendar-paper,.activity-book,.month-note,.week-note,.week-column,.week-times,.week-grid-scroll,.daily-page,.daily-top,.daily-notes,.daily-page h3,.daily-week) {background-color:var(--card);color:var(--foreground);border-color:var(--border)}
+html[data-period=night] :is(.paper,.calendar-paper,.activity-book,.month-note,.week-note,.week-column,.week-times,.week-grid-scroll,.daily-top,.daily-notes,.daily-page h3,.daily-week) {background-color:var(--card);color:var(--foreground);border-color:var(--border)}
 html[data-period=night] :is(.daily-page,.week-grid-head,.week-note strong,.daily-agenda thead th,.daily-page h3,.daily-week,.daily-notes){--ink:var(--foreground);--sage:var(--muted);--line:var(--border)}
 html[data-period=night] :is(.week-grid-head,.week-note strong,.daily-page h3,.daily-week,.daily-notes,.daily-weather button[aria-pressed=true],.daily-week button[aria-pressed=true]){background:var(--muted);color:var(--foreground)}
 html[data-period=night] :is(.daily-week button[aria-pressed=true],.week-grid-head [data-today=true]){background:var(--primary);color:var(--primary-foreground)}
 html[data-period=night] :is(h1,h2,.paper h3,.paper p,.daily-top h2,.daily-weather button,.daily-hours,.paper label,.paper span[class*="text-[#"]) {color:var(--foreground)}
 html[data-period=night] .paper header span[aria-hidden=true]{background:var(--muted)}
-html[data-period=night] :is(.calendar-paper .period-title,.activity-book h2){background-image:linear-gradient(90deg,var(--card),#19192877 70%),var(--art-scene)}
+html[data-period=night] .calendar-paper .period-title{background-image:linear-gradient(90deg,var(--card),#19192877 70%),var(--art-scene)}
 
 /* Illustrated workspace and journal panels */
 html[data-period] {
@@ -645,9 +639,6 @@ html[data-style=cozy]:is([data-theme=winter],[data-theme=sakura],[data-theme=dun
 }
 html[data-style=cozy]:is([data-theme=winter],[data-theme=sakura],[data-theme=dunes]) .journal-main>div>header:has(h1) {
   background:var(--card);
-}
-html[data-style=cozy]:is([data-theme=winter],[data-theme=sakura],[data-theme=dunes]) main:has(.planner-sheet)>div>header h1::after {
-  content:"";width:1.35em;height:1.25em;background:var(--art-calendar) center/contain no-repeat;
 }
 
 /* Keep both ends of the sidebar artwork anchored as the viewport changes. */

@@ -1,14 +1,5 @@
-export type CategoryId =
-  | 'work'
-  | 'lecture'
-  | 'tutorial'
-  | 'exam'
-  | 'assignment'
-  | 'meeting'
-  | 'shift'
-  | 'project'
-  | 'deadline'
-  | 'personal'
+/** One of the built-in ids, or the generated id of a category the user made. */
+export type CategoryId = string
 
 export type CategoryTone = 'forest' | 'sage' | 'peach' | 'sand' | 'clay'
 
@@ -19,6 +10,17 @@ export interface Category {
 }
 
 export type Priority = 'low' | 'medium' | 'high'
+
+/** `day` may not exist in every month; then the month's last day is used. `month` (1-12) counts for yearly events. */
+export interface Repeat {
+  every: 'month' | 'year'
+  day: number
+  month: number
+  /** Last possible date. */
+  until?: string
+  /** Dates the user deleted. */
+  skip?: string[]
+}
 
 /** Dates are local ISO dates (YYYY-MM-DD); times are 24h (HH:mm). */
 export interface PlannerEvent {
@@ -31,6 +33,9 @@ export interface PlannerEvent {
   location?: string
   notes?: string
   reminderMinutes: number | null
+  repeat?: Repeat
+  /** Set on the single dates of a repeating event: the id of the saved event. Never saved. */
+  seriesId?: string
 }
 
 export interface PlannerTask {
@@ -60,6 +65,8 @@ export interface MusicPreferences {
 export interface Preferences {
   glassOpacity?: number
   music?: MusicPreferences
+  /** Categories the user made. */
+  categories?: Category[]
   surface?: 'solid' | 'glass'
   appStyle?: 'cozy' | 'minimal'
   appearance?: 'auto' | 'light' | 'dark'

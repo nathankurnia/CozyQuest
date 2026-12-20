@@ -13,12 +13,8 @@ export const PLANNER_CATEGORIES: Category[] = [
   { id: 'personal', label: 'Personal', tone: 'peach' },
 ]
 
-const ALL_CATEGORIES = new Map<CategoryId, Category>(
-  PLANNER_CATEGORIES.map((c) => [c.id, c]),
-)
-
-export function getCategory(id: CategoryId): Category {
-  return ALL_CATEGORIES.get(id) ?? { id, label: id, tone: 'sage' }
+export function findCategory(categories: Category[], id: CategoryId): Category {
+  return categories.find((c) => c.id === id) ?? { id, label: 'Other', tone: 'sage' }
 }
 
 export const TONE_STYLES: Record<

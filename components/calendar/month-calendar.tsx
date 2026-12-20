@@ -1,6 +1,6 @@
 'use client'
 
-import { getCategory, TONE_STYLES } from '@/lib/planner/categories'
+import { TONE_STYLES } from '@/lib/planner/categories'
 import { formatDate, getMonthGrid, isSameMonth, timeToMinutes } from '@/lib/planner/date'
 import { usePlanner } from '@/components/planner/planner-provider'
 import type { PlannerEvent } from '@/lib/planner/types'
@@ -9,6 +9,7 @@ const hours = Array.from({length: 24}, (_, index) => index)
 const clock = (hour: number) => String(hour).padStart(2, '0') + ':00'
 
 function HourCell({hour, events}: {hour: number; events: PlannerEvent[]}) {
+  const { getCategory } = usePlanner()
   const start = hour * 60
   const active = events.filter(e => timeToMinutes(e.start) < start + 60 && timeToMinutes(e.end) > start)
   const description = active.map(e => e.start + '–' + e.end + ' ' + e.title).join(', ') || 'Free'

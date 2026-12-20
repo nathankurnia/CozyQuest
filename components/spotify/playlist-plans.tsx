@@ -33,7 +33,7 @@ export function PlaylistPlans() {
           <div className="grid gap-2">
             {categories.map(({ id, label }) => (
               <label key={id} className={ROW}>
-                {label}
+                <span className="truncate" title={label}>{label}</span>
                 <PlaylistSelect empty="No playlist" value={music.categories?.[id]}
                   onChange={(pick) => save({ categories: { ...music.categories, [id]: pick } })} />
               </label>

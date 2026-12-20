@@ -9,6 +9,7 @@ import { PlannerCard } from '@/components/planner/planner-card'
 import { usePlanner } from '@/components/planner/planner-provider'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate, formatRelativeDay, formatTime, timeToMinutes } from '@/lib/planner/date'
+import { nextRepeatOnly } from '@/lib/planner/repeat'
 import type { PlannerEvent } from '@/lib/planner/types'
 
 function describeLead(minutes: number) {
@@ -24,9 +25,9 @@ export function ReminderList() {
     const now = new Date()
     return now.getHours() * 60 + now.getMinutes()
   })
-  const upcoming = events
+  const upcoming = nextRepeatOnly(events
     .filter((e) => e.reminderMinutes !== null && (e.date > today || (e.date === today && timeToMinutes(e.start) > nowMinutes)))
-    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))
+    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)), today)
 
   if (isLoading) return <Skeleton className="h-72 rounded-3xl" />
 

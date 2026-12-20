@@ -2,13 +2,15 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, useEffect } from 'react'
 import useSWR from 'swr'
-import { PLANNER_CATEGORIES } from '@/lib/planner/categories'
-import { toISODate } from '@/lib/planner/date'
+import { PLANNER_CATEGORIES, findCategory } from '@/lib/planner/categories'
+import { addDays, toISODate } from '@/lib/planner/date'
 import { periodOf } from '@/lib/planner/music'
-import { createMockPlannerData } from '@/lib/planner/mock-data'
+import { createId, createMockPlannerData } from '@/lib/planner/mock-data'
+import { FIRST_YEAR, YEARS_AHEAD, expandEvents } from '@/lib/planner/repeat'
 import { mockPlannerRepository, type PlannerRepository } from '@/lib/planner/repository'
 import type {
   Category,
+  CategoryId,
   DailyEntry,
   NewPlannerEvent,
   NewPlannerTask,
@@ -26,13 +28,21 @@ interface PlannerContextValue {
   setSelectedDate: (iso: string) => void
   preferences: Preferences
   categories: Category[]
+  getCategory: (id: CategoryId) => Category
+  /** Creates a category, or changes the one with this id. Returns its id. */
+  saveCategory: (category: Omit<Category, 'id'> & { id?: CategoryId }) => Promise<CategoryId>
+  /** Deletes one of the user's categories and moves what used it to Personal. */
+  deleteCategory: (id: CategoryId) => Promise<void>
+  /** Sorted by date, with one entry for each date of a repeating event. */
   events: PlannerEvent[]
+  /** The event as saved: for one date of a repeating event, the whole series. */
+  savedEvent: (event: PlannerEvent) => PlannerEvent
   tasks: PlannerTask[]
   updateDay: (date: string, patch: Partial<DailyEntry>) => void
   updatePreferences: (patch: Partial<Preferences>) => Promise<void>
   addEvent: (input: NewPlannerEvent) => Promise<void>
   updateEvent: (event: PlannerEvent) => Promise<void>
-  deleteEvent: (id: string) => Promise<void>
+  deleteEvent: (event: PlannerEvent, dates?: 'one' | 'later' | 'all') => Promise<void>
   addTask: (input: NewPlannerTask) => Promise<void>
   toggleTask: (id: string) => Promise<void>
   updateTask: (task: PlannerTask) => Promise<void>
@@ -127,7 +137,9 @@ export function PlannerProvider({
   )
 
   const value = useMemo<PlannerContextValue>(() => {
-    const events = [...(data?.events ?? [])]
+    const lastYear = Math.max(Number(today.slice(0, 4)) + YEARS_AHEAD, Number(selectedDate.slice(0, 4)) + 1)
+    const categories = [...PLANNER_CATEGORIES, ...(preferences.categories ?? [])]
+    const events = expandEvents(data?.events ?? [], `${FIRST_YEAR}-01-01`, `${lastYear}-12-31`)
       .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))
     const tasks = [...(data?.tasks ?? [])]
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
@@ -139,8 +151,28 @@ export function PlannerProvider({
       selectedDate,
       setSelectedDate,
       preferences,
-      categories: PLANNER_CATEGORIES,
+      categories,
+      getCategory: (id) => findCategory(categories, id),
+      saveCategory: async ({ id = createId('cat'), label, tone }) => {
+        await update((d) => {
+          const own = d.preferences.categories ?? []
+          const category = { id, label, tone }
+          return { ...d, preferences: { ...d.preferences, categories: own.some((c) => c.id === id)
+            ? own.map((c) => (c.id === id ? category : c)) : [...own, category] } }
+        })
+        return id
+      },
+      deleteCategory: async (id) => {
+        const move = <T extends { categoryId: CategoryId }>(item: T) => item.categoryId === id ? { ...item, categoryId: 'personal' } : item
+        await update((d) => {
+          const { [id]: _, ...playlists } = d.preferences.music?.categories ?? {}
+          return { ...d, events: d.events.map(move), tasks: d.tasks.map(move), preferences: { ...d.preferences,
+            categories: d.preferences.categories?.filter((c) => c.id !== id),
+            ...(d.preferences.music && { music: { ...d.preferences.music, categories: playlists } }) } }
+        })
+      },
       events,
+      savedEvent: (event) => data?.events.find((e) => e.id === event.seriesId) ?? event,
       tasks,
       updateDay: (date, patch) => void update(d => ({
         ...d, preferences: { ...d.preferences, days: {
@@ -159,9 +191,20 @@ export function PlannerProvider({
         }))
         await repository.updateEvent(event)
       },
-      deleteEvent: async (id) => {
-        await update((d) => ({ ...d, events: d.events.filter((e) => e.id !== id) }))
-        await repository.deleteEvent(id)
+      deleteEvent: async ({ id, seriesId, date }, dates = 'all') => {
+        const saved = data?.events.find((e) => e.id === (seriesId ?? id))
+        if (!saved) return
+        const { repeat } = saved
+        if (repeat && (dates === 'one' || (dates === 'later' && date > saved.date))) {
+          const event = { ...saved, repeat: dates === 'one'
+            ? { ...repeat, skip: [...(repeat.skip ?? []), date] }
+            : { ...repeat, until: addDays(date, -1) } }
+          await update((d) => ({ ...d, events: d.events.map((e) => (e.id === event.id ? event : e)) }))
+          await repository.updateEvent(event)
+          return
+        }
+        await update((d) => ({ ...d, events: d.events.filter((e) => e.id !== saved.id) }))
+        await repository.deleteEvent(saved.id)
       },
       addTask: async (input) => {
         const created = await repository.createTask(input)

@@ -16,9 +16,12 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { timeToMinutes } from '@/lib/planner/date'
+import { firstRepeat } from '@/lib/planner/repeat'
 import type { CategoryId, PlannerEvent } from '@/lib/planner/types'
 import { cn } from '@/lib/utils'
+import { CategoryField } from './category-field'
 import { usePlanner } from './planner-provider'
+import { RepeatFields, draftRepeat, readRepeat, repeatDay } from './repeat-fields'
 
 const REMINDER_OPTIONS = [
   { value: 'none', label: 'No reminder' },
@@ -68,7 +71,7 @@ export function EventFormDialog({
       <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl bg-card p-6 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl font-extrabold">{event ? 'Edit event' : 'New event'}</DialogTitle>
-          <DialogDescription>Add something to your schedule.</DialogDescription>
+          <DialogDescription>{event?.repeat ? 'Changes apply to every date of this event.' : 'Add something to your schedule.'}</DialogDescription>
         </DialogHeader>
         {open && <EventForm defaultDate={defaultDate} event={event} onDone={() => onOpenChange(false)} />}
       </DialogContent>
@@ -76,8 +79,10 @@ export function EventFormDialog({
   )
 }
 
-function EventForm({ defaultDate, event, onDone }: { defaultDate?: string; event?: PlannerEvent; onDone: () => void }) {
-  const { categories, selectedDate, addEvent, updateEvent } = usePlanner()
+function EventForm({ defaultDate, event: shown, onDone }: { defaultDate?: string; event?: PlannerEvent; onDone: () => void }) {
+  const { categories, selectedDate, addEvent, updateEvent, savedEvent } = usePlanner()
+  // Opening one date of a repeating event edits the whole series.
+  const [event] = useState(() => shown && savedEvent(shown))
   const [title, setTitle] = useState(event?.title ?? '')
   const [date, setDate] = useState(event?.date ?? defaultDate ?? selectedDate)
   const [start, setStart] = useState(event?.start ?? '09:00')
@@ -86,10 +91,9 @@ function EventForm({ defaultDate, event, onDone }: { defaultDate?: string; event
   const [location, setLocation] = useState(event?.location ?? '')
   const [notes, setNotes] = useState(event?.notes ?? '')
   const [reminder, setReminder] = useState(event?.reminderMinutes == null ? 'none' : String(event.reminderMinutes))
+  const [draft, setDraft] = useState(() => draftRepeat(date, event?.repeat))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
-
-  const categoryItems = categories.map((c) => ({ value: c.id, label: c.label }))
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -97,13 +101,20 @@ function EventForm({ defaultDate, event, onDone }: { defaultDate?: string; event
     if (!title.trim()) next.title = 'Give your event a name.'
     if (!date) next.date = 'Pick a date.'
     if (start && end && timeToMinutes(end) <= timeToMinutes(start)) next.end = 'End time must be after the start time.'
+    const { repeat, error, untilError } = readRepeat(draft, date)
+    if (error) next.repeat = error
+    if (untilError) next.until = untilError
     setErrors(next)
     if (Object.keys(next).length > 0) return
 
     setSaving(true)
+    // Deleted dates stay deleted unless the rhythm itself changes.
+    const old = event?.repeat
+    const sameDates = repeat && old && old.every === repeat.every && old.day === repeat.day && (repeat.every === 'month' || old.month === repeat.month)
     const payload = {
       title: title.trim(),
-      date,
+      date: repeat ? firstRepeat(repeat, date) : date,
+      repeat: repeat && { ...repeat, skip: sameDates ? old.skip : undefined },
       start,
       end,
       categoryId,
@@ -133,12 +144,15 @@ function EventForm({ defaultDate, event, onDone }: { defaultDate?: string; event
       </FieldBlock>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <FieldBlock id="event-date" label="Date" error={errors.date}>
+        <FieldBlock id="event-date" label={draft.every === 'none' ? 'Date' : 'From'} error={errors.date}>
           <Input
             id="event-date"
             type="date"
             value={date}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(e) => {
+              setDate(e.target.value)
+              if (e.target.value) setDraft({ ...draft, ...repeatDay(e.target.value) })
+            }}
             aria-invalid={!!errors.date}
             className="h-10 rounded-xl bg-background"
           />
@@ -165,28 +179,16 @@ function EventForm({ defaultDate, event, onDone }: { defaultDate?: string; event
         </FieldBlock>
       </div>
 
+      <RepeatFields draft={draft} date={date} error={errors.repeat} untilError={errors.until} onChange={(next) => {
+        setDraft(next)
+        setErrors(({ repeat: _, until: __, ...rest }) => rest)
+      }} />
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FieldBlock id="event-category" label="Category">
-          <Select
-            items={categoryItems}
-            value={categoryId}
-            onValueChange={(v) => v && setCategoryId(v as CategoryId)}
-          >
-            <SelectTrigger id="event-category" className="h-10 w-full rounded-xl bg-background">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {categoryItems.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FieldBlock>
+        <CategoryField id="event-category" value={categoryId} onChange={setCategoryId} />
         <FieldBlock id="event-reminder" label="Reminder">
           <Select items={REMINDER_OPTIONS} value={reminder} onValueChange={(v) => v && setReminder(v as string)}>
-            <SelectTrigger id="event-reminder" className="h-10 w-full rounded-xl bg-background">
+            <SelectTrigger id="event-reminder" className="w-full rounded-xl bg-background data-[size=default]:h-10">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

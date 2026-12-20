@@ -1,8 +1,10 @@
 import { formatDate, timeToMinutes } from '@/lib/planner/date'
-import { getCategory, TONE_STYLES } from '@/lib/planner/categories'
+import { TONE_STYLES } from '@/lib/planner/categories'
+import { usePlanner } from '@/components/planner/planner-provider'
 import type { PlannerEvent } from '@/lib/planner/types'
 
 export function WeekGrid({ days, events, today, openDay }: { days:string[]; events:PlannerEvent[]; today:string; openDay:(day:string)=>void }) {
+  const {getCategory}=usePlanner()
   return <div className="week-grid-scroll" tabIndex={0} role="region" aria-label="Weekly timetable">
     <div className="week-grid-head"><span>Time</span>{days.map(day=><button key={day} data-today={day===today} onClick={()=>openDay(day)}>
       {formatDate(day,{weekday:'short'})}<b>{formatDate(day,{day:'numeric'})}</b></button>)}</div>

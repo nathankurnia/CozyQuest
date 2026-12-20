@@ -11,7 +11,7 @@
 .planner-sheet .calendar-tools button {border-radius:10px}
 .planner-banner {
   display:flex;align-items:center;gap:1.4rem;flex:none;padding:16px 24px;
-  background:linear-gradient(95deg,var(--card) 16%,transparent 84%),var(--art-scene) center 56%/cover;
+  background:var(--card);
   border:1px solid var(--rule);border-radius:18px;
 }
 .planner-banner small,.month-dates strong {font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:750;color:var(--primary)}
@@ -42,6 +42,9 @@
 .daily-date input {color:var(--primary);font-weight:650;min-width:0}
 .daily-top :is(.daily-week,.daily-weather) {display:grid;grid-template-columns:repeat(7,1fr);gap:2px;background:transparent}
 .daily-top button {display:grid;place-items:center;min-height:34px;min-width:30px;padding:0 5px;border-radius:10px;font-size:.76rem;font-weight:600}
+.daily-top .daily-week {background:var(--wash);padding:3px;border-radius:999px}
+.daily-week button {border-radius:999px}
+.daily-week button:hover {background:var(--rule)}
 .daily-weather svg {width:18px}
 .daily-columns {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--gap);align-items:start}
 .daily-columns>section {overflow:hidden}

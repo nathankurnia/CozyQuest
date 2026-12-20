@@ -29,20 +29,19 @@ html[data-period=night][data-theme=orchard] {
   --cat-sage:#c99a76;--accent:#6b4436;--input:#80645f;--ring:#e0a06f;--sidebar:#2b1a18;
 }
 
-/* Activities: one clear banner, without a cropped thumbnail on every day. */
-html[data-period] .journal-main .activity-book h2 {
-  display:flex;align-items:center;padding-left:14px;border-radius:12px;
-  background:linear-gradient(90deg,var(--card) 26%,color-mix(in srgb,var(--card) 60%,transparent) 52%,transparent 85%),var(--art-scene) 100% 62%/75% auto no-repeat;
-  background-blend-mode:normal;
+/* The page header is the only illustrated banner. */
+html[data-period] .journal-main .planner-sheet .planner-banner {
+  background:none;border:0;box-shadow:none;padding:0 4px;
 }
-html[data-period] :is(.activity-book .week-note small,.activity-date-heading) {background-image:none;padding-right:0}
+html[data-period] .journal-main .activity-book h2 {
+  display:flex;align-items:center;margin:0 0 8px;padding:0 8px;
+  min-height:36px;background:none;
+}
+html[data-period] .activity-book .week-note {
+  background-image:none;
+}
 @media(min-width:1280px) {
   .activity-book .week-sheet {grid-template-columns:repeat(7,minmax(0,1fr))}
-}
-@media(max-width:639px) {
-  html[data-period] .journal-main .activity-book h2 {
-    background-image:linear-gradient(90deg,var(--card) 60%,color-mix(in srgb,var(--card) 35%,transparent)),var(--art-scene);
-  }
 }
 
 /* Category chips carry fixed dark ink, which disappears on night surfaces. */

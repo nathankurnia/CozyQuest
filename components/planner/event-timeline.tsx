@@ -1,14 +1,16 @@
 'use client'
 
 import { useState } from 'react'
-import { Bell, MapPin, Timer, Trash2 } from 'lucide-react'
+import { Bell, MapPin, Repeat, Timer } from 'lucide-react'
 import { useStartFocus } from '@/components/focus/focus-card'
 import { Button } from '@/components/ui/button'
-import { TONE_STYLES, getCategory } from '@/lib/planner/categories'
+import { TONE_STYLES } from '@/lib/planner/categories'
 import { formatDuration, formatTime, timeToMinutes } from '@/lib/planner/date'
+import { describeRepeat } from '@/lib/planner/repeat'
 import type { PlannerEvent } from '@/lib/planner/types'
 import { cn } from '@/lib/utils'
 import { CategoryChip } from './category-chip'
+import { DeleteEventButton } from './delete-event-button'
 import { usePlanner } from './planner-provider'
 
 export function EventTimeline({ events, isToday }: { events: PlannerEvent[]; isToday: boolean }) {
@@ -31,7 +33,7 @@ export function EventTimeline({ events, isToday }: { events: PlannerEvent[]; isT
 
 function EventRow({ event, status, canFocus }: { event: PlannerEvent; status: 'past' | 'now' | 'upcoming'; canFocus: boolean }) {
   const startFocus = useStartFocus()
-  const { deleteEvent } = usePlanner()
+  const { getCategory } = usePlanner()
   const tone = TONE_STYLES[getCategory(event.categoryId).tone]
   const duration = timeToMinutes(event.end) - timeToMinutes(event.start)
 
@@ -63,6 +65,12 @@ function EventRow({ event, status, canFocus }: { event: PlannerEvent; status: 'p
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <CategoryChip categoryId={event.categoryId} />
+            {event.repeat && (
+              <span className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+                <Repeat className="size-3.5" aria-hidden="true" />
+                {describeRepeat(event.repeat)}
+              </span>
+            )}
             {event.location && (
               <span className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                 <MapPin className="size-3.5" aria-hidden="true" />
@@ -84,15 +92,7 @@ function EventRow({ event, status, canFocus }: { event: PlannerEvent; status: 'p
             <Timer aria-hidden="true" />
           </Button>
         )}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="rounded-lg text-muted-foreground hover:text-destructive"
-          onClick={() => deleteEvent(event.id)}
-          aria-label={`Delete event: ${event.title}`}
-        >
-          <Trash2 aria-hidden="true" />
-        </Button>
+        <DeleteEventButton event={event} />
       </div>
     </li>
   )

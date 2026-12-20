@@ -8,6 +8,7 @@ import { PlannerCard } from '@/components/planner/planner-card'
 import { usePlanner } from '@/components/planner/planner-provider'
 import { Skeleton } from '@/components/ui/skeleton'
 import { differenceInDays, formatDate, formatRelativeDay, formatTime } from '@/lib/planner/date'
+import { nextRepeatOnly } from '@/lib/planner/repeat'
 import type { CategoryId } from '@/lib/planner/types'
 import { cn } from '@/lib/utils'
 
@@ -28,7 +29,7 @@ export function UpcomingDeadlines({ className }: { className?: string }) {
   const taskItems: DeadlineItem[] = tasks
     .filter((t) => !t.completed && t.dueDate > today)
     .map((t) => ({ id: t.id, title: t.title, date: t.dueDate, categoryId: t.categoryId, kind: 'task' }))
-  const eventItems: DeadlineItem[] = events
+  const eventItems: DeadlineItem[] = nextRepeatOnly(events, today)
     .filter((e) => e.date >= today && MILESTONE_CATEGORIES.includes(e.categoryId))
     .map((e) => ({ id: e.id, title: e.title, date: e.date, time: e.start, categoryId: e.categoryId, kind: 'event' }))
 

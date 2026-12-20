@@ -19,5 +19,5 @@ export function scenePlaylist(preferences: Preferences, now = new Date()): Playl
 /** The most specific choice wins: category, then the focus playlist, then the current scene. */
 export function focusPlaylist(preferences: Preferences, category?: CategoryId, now = new Date()): PlaylistPick | undefined {
   const { music } = preferences
-  return (category && music?.categories?.[category]) ?? music?.focus ?? scenePlaylist(preferences, now)
+  return (category ? music?.categories?.[category] : undefined) ?? music?.focus ?? scenePlaylist(preferences, now)
 }

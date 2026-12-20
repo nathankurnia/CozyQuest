@@ -1,7 +1,6 @@
 'use client'
 
-import { Brush, Database, Palette, Shield, Sprout, Tags, UserRound } from 'lucide-react'
-import { CategoryChip } from '@/components/planner/category-chip'
+import { Brush, Database, Palette, Shield, Sprout, UserRound } from 'lucide-react'
 import { Appearance, themes } from '@/components/app-shell/theme-button'
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from '@/components/game/game-provider'
@@ -9,6 +8,7 @@ import { PlannerCard } from '@/components/planner/planner-card'
 import { usePlanner } from '@/components/planner/planner-provider'
 import { Button } from '@/components/ui/button'
 import { ProfileForm } from '@/components/planner/profile-form'
+import { CategorySettings } from './category-settings'
 import { SpotifySettings } from '@/components/spotify/spotify-settings'
 
 function GlassOpacity() {
@@ -60,7 +60,7 @@ function GlassOpacity() {
 export function SettingsPanel() {
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
-  const { preferences, updatePreferences, categories, resetDemo, clearAll } = usePlanner()
+  const { preferences, updatePreferences, resetDemo, clearAll } = usePlanner()
   const {game,setEnabled}=useGame()
 
   return (
@@ -139,11 +139,7 @@ export function SettingsPanel() {
       <PlannerCard title="Profile" icon={UserRound} className="self-start"><ProfileForm /></PlannerCard>
 
       <div className="grid min-w-0 content-start gap-5">
-      <PlannerCard title="Categories" icon={Tags}>
-        <ul className="flex flex-wrap gap-2">
-          {categories.map((c) => <li key={c.id}><CategoryChip categoryId={c.id} /></li>)}
-        </ul>
-      </PlannerCard>
+      <CategorySettings />
 
       <PlannerCard title="Cozy game" icon={Sprout} description="Earn rewards for completing tasks.">
         <label className="flex items-center gap-3 text-sm font-bold text-foreground">

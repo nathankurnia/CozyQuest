@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import type { CategoryId, Priority, PlannerTask } from '@/lib/planner/types'
 import { cn } from '@/lib/utils'
+import { CategoryField } from './category-field'
 import { FieldBlock } from './event-form-dialog'
 import { usePlanner } from './planner-provider'
 
@@ -82,8 +83,6 @@ function TaskForm({ defaultDate, task, onDone }: { defaultDate?: string; task?: 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
 
-  const categoryItems = categories.map((c) => ({ value: c.id, label: c.label }))
-
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const next: Record<string, string> = {}
@@ -115,7 +114,7 @@ function TaskForm({ defaultDate, task, onDone }: { defaultDate?: string; task?: 
         />
       </FieldBlock>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FieldBlock id="task-due" label="Due" error={errors.dueDate}>
           <Input
             id="task-due"
@@ -126,23 +125,9 @@ function TaskForm({ defaultDate, task, onDone }: { defaultDate?: string; task?: 
             className="h-10 rounded-xl bg-background"
           />
         </FieldBlock>
-        <FieldBlock id="task-category" label="Category">
-          <Select items={categoryItems} value={categoryId} onValueChange={(v) => v && setCategoryId(v as CategoryId)}>
-            <SelectTrigger id="task-category" className="h-10 w-full rounded-xl bg-background">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {categoryItems.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FieldBlock>
         <FieldBlock id="task-priority" label="Priority">
           <Select items={PRIORITY_OPTIONS} value={priority} onValueChange={(v) => v && setPriority(v as Priority)}>
-            <SelectTrigger id="task-priority" className="h-10 w-full rounded-xl bg-background">
+            <SelectTrigger id="task-priority" className="w-full rounded-xl bg-background data-[size=default]:h-10">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -155,6 +140,8 @@ function TaskForm({ defaultDate, task, onDone }: { defaultDate?: string; task?: 
           </Select>
         </FieldBlock>
       </div>
+
+      <CategoryField id="task-category" value={categoryId} onChange={setCategoryId} />
 
       <FieldBlock id="task-notes" label="Notes" hint="Optional">
         <Textarea

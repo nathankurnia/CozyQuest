@@ -1,14 +1,16 @@
-import { TONE_STYLES, getCategory } from '@/lib/planner/categories'
+import { TONE_STYLES } from '@/lib/planner/categories'
 import type { CategoryId, Priority } from '@/lib/planner/types'
 import { cn } from '@/lib/utils'
+import { usePlanner } from './planner-provider'
 
 export function CategoryDot({ categoryId, className }: { categoryId: CategoryId; className?: string }) {
+  const { getCategory } = usePlanner()
   const tone = TONE_STYLES[getCategory(categoryId).tone]
   return <span aria-hidden="true" className={cn('inline-block size-2.5 shrink-0 rounded-full', tone.dot, className)} />
 }
 
 export function CategoryChip({ categoryId, className }: { categoryId: CategoryId; className?: string }) {
-  const category = getCategory(categoryId)
+  const category = usePlanner().getCategory(categoryId)
   const tone = TONE_STYLES[category.tone]
   return (
     <span

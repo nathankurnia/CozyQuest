@@ -8,6 +8,7 @@ import { AddEventButton } from '@/components/planner/event-form-dialog'
 import { EventTimeline } from '@/components/planner/event-timeline'
 import { usePlanner } from '@/components/planner/planner-provider'
 import { addDays, formatDate, getWeekDays } from '@/lib/planner/date'
+import { nextRepeatOnly } from '@/lib/planner/repeat'
 import type { PlannerEvent } from '@/lib/planner/types'
 
 export default function ActivitiesPage() {
@@ -16,8 +17,8 @@ export default function ActivitiesPage() {
   const week = getWeekDays(selectedDate)
   const move = (step:number) => {setSelectedDate(addDays(selectedDate,step*7));setFilter(null)}
   const groups = new Map<string, PlannerEvent[]>()
-  for (const event of events) {
-    if (filter && event.date !== filter) continue
+  // Unfiltered, a repeating event shows its past dates and only the next one.
+  for (const event of filter ? events.filter(e=>e.date===filter) : nextRepeatOnly(events, today)) {
     const group = groups.get(event.date)
     if (group) group.push(event)
     else groups.set(event.date, [event])
