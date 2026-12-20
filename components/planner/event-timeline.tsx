@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Bell, MapPin, Trash2 } from 'lucide-react'
+import { Bell, MapPin, Timer, Trash2 } from 'lucide-react'
+import { useStartFocus } from '@/components/focus/focus-card'
 import { Button } from '@/components/ui/button'
 import { TONE_STYLES, getCategory } from '@/lib/planner/categories'
 import { formatDuration, formatTime, timeToMinutes } from '@/lib/planner/date'
@@ -22,19 +23,20 @@ export function EventTimeline({ events, isToday }: { events: PlannerEvent[]; isT
         const start = timeToMinutes(event.start)
         const end = timeToMinutes(event.end)
         const status = !isToday ? 'upcoming' : nowMinutes >= end ? 'past' : nowMinutes >= start ? 'now' : 'upcoming'
-        return <EventRow key={event.id} event={event} status={status} />
+        return <EventRow key={event.id} event={event} status={status} canFocus={isToday && status !== 'past'} />
       })}
     </ol>
   )
 }
 
-function EventRow({ event, status }: { event: PlannerEvent; status: 'past' | 'now' | 'upcoming' }) {
+function EventRow({ event, status, canFocus }: { event: PlannerEvent; status: 'past' | 'now' | 'upcoming'; canFocus: boolean }) {
+  const startFocus = useStartFocus()
   const { deleteEvent } = usePlanner()
   const tone = TONE_STYLES[getCategory(event.categoryId).tone]
   const duration = timeToMinutes(event.end) - timeToMinutes(event.start)
 
   return (
-    <li className={cn('group flex gap-3 sm:gap-4', status === 'past' && 'opacity-60')}>
+    <li className={cn('group flex gap-3 sm:gap-4', status === 'past' && 'event-past')}>
       <div className="w-16 shrink-0 pt-3 text-right sm:w-20">
         <p className="text-sm font-extrabold tabular-nums text-foreground">{formatTime(event.start)}</p>
         <p className="text-xs font-semibold text-muted-foreground">{formatDuration(duration)}</p>
@@ -54,6 +56,7 @@ function EventRow({ event, status }: { event: PlannerEvent; status: 'past' | 'no
                 Now
               </span>
             )}
+            {status === 'past' && <span className="text-xs font-semibold text-muted-foreground">Ended</span>}
           </div>
           <p className="mt-0.5 text-sm text-muted-foreground tabular-nums">
             {formatTime(event.start)} – {formatTime(event.end)}
@@ -75,10 +78,16 @@ function EventRow({ event, status }: { event: PlannerEvent; status: 'past' | 'no
             )}
           </div>
         </div>
+        {canFocus && (
+          <Button variant="ghost" size="icon-sm" className="rounded-lg text-muted-foreground" title="Start focus with music"
+            onClick={() => startFocus(event.title, event.categoryId)} aria-label={`Start focus: ${event.title}`}>
+            <Timer aria-hidden="true" />
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="icon-sm"
-          className="rounded-lg text-muted-foreground hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+          className="rounded-lg text-muted-foreground hover:text-destructive"
           onClick={() => deleteEvent(event.id)}
           aria-label={`Delete event: ${event.title}`}
         >

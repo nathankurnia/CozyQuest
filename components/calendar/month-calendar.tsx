@@ -48,13 +48,13 @@ export function MonthCards({openDay}: {openDay:(date:string)=>void}) {
   return <div className="month-card-grid">{Array.from({length:12},(_,index)=>{
     const month=year+'-'+String(index+1).padStart(2,'0')+'-01'
     const days=getMonthGrid(month)
-    return <section key={month} className="month-note">
-      <h3>{formatDate(month,{month:'long'})}</h3>
-      <div className="month-note-days">{['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=><strong key={d}>{d}</strong>)}
+    return <section key={month} className="month-tile" data-current={isSameMonth(today,month)}>
+      <h3>{formatDate(month,{month:'long'})}<small>{month.slice(5,7)}</small></h3>
+      <div className="month-dates">{['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=><strong key={d}>{d}</strong>)}
       {days.map(date=>{
         if(!isSameMonth(date,month))return <span key={date}/>
         const count=counts.get(date)??0
-        return <button type="button" key={date} onClick={()=>openDay(date)} data-busy={count>0}
+        return <button type="button" key={date} onClick={()=>openDay(date)} data-busy={count>0} title={count+' scheduled'}
           aria-current={date===today?'date':undefined} aria-label={formatDate(date,{month:'long',day:'numeric',year:'numeric'})+', '+count+' events'}>
           {Number(date.slice(-2))}</button>
       })}</div>

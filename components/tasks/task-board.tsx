@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { CalendarCheck, CalendarRange, CircleAlert, Hourglass, Sun, type LucideIcon } from 'lucide-react'
 import { EmptyState } from '@/components/planner/empty-state'
 import { PlannerCard } from '@/components/planner/planner-card'
 import { usePlanner } from '@/components/planner/planner-provider'
@@ -28,13 +29,16 @@ export function TaskBoard() {
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
 
   const weekEnd = addDays(today, 7)
-  const groups: { title: string; items: PlannerTask[] }[] = [
-    { title: 'Overdue', items: visible.filter((t) => t.dueDate < today && !t.completed) },
-    { title: 'Today', items: visible.filter((t) => t.dueDate === today) },
-    { title: 'Next 7 days', items: visible.filter((t) => t.dueDate > today && t.dueDate <= weekEnd) },
-    { title: 'Later', items: visible.filter((t) => t.dueDate > weekEnd) },
-    { title: 'Earlier', items: visible.filter((t) => t.dueDate < today && t.completed) },
+  const groups: { title: string; icon: LucideIcon; items: PlannerTask[] }[] = [
+    { title: 'Overdue', icon: CircleAlert, items: visible.filter((t) => t.dueDate < today && !t.completed) },
+    { title: 'Today', icon: Sun, items: visible.filter((t) => t.dueDate === today) },
+    { title: 'Next 7 days', icon: CalendarRange, items: visible.filter((t) => t.dueDate > today && t.dueDate <= weekEnd) },
+    { title: 'Later', icon: Hourglass, items: visible.filter((t) => t.dueDate > weekEnd) },
+    { title: 'Earlier', icon: CalendarCheck, items: visible.filter((t) => t.dueDate < today && t.completed) },
   ].filter((g) => g.items.length > 0)
+  // What needs attention now sits beside what comes later, so columns stay balanced.
+  const isNow = (title: string) => title === 'Overdue' || title === 'Today'
+  const columns = [groups.filter((g) => isNow(g.title)), groups.filter((g) => !isNow(g.title))].filter((c) => c.length > 0)
 
   return (
     <div className="flex flex-col gap-5">
@@ -48,7 +52,7 @@ export function TaskBoard() {
             onClick={() => setFilter(f.value)}
             className={cn(
               'rounded-lg px-4 py-1.5 text-sm font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/60',
-              filter === f.value ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground',
+              filter === f.value ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {f.label}
@@ -65,19 +69,24 @@ export function TaskBoard() {
           action={<AddTaskButton variant="outline" />}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          {groups.map((group) => (
-            <PlannerCard
-              key={group.title}
-              title={group.title}
-              description={`${group.items.length} ${group.items.length === 1 ? 'task' : 'tasks'}`}
-            >
-              <ul className="-mx-3 flex flex-col">
-                {group.items.map((task) => (
-                  <TaskItem key={task.id} task={task} showDue />
-                ))}
-              </ul>
-            </PlannerCard>
+        <div className={cn('grid grid-cols-1 items-start gap-5', columns.length > 1 && 'lg:grid-cols-2')}>
+          {columns.map((column) => (
+            <div key={column[0].title} className="grid min-w-0 gap-5">
+              {column.map((group) => (
+                <PlannerCard
+                  key={group.title}
+                  title={group.title}
+                  icon={group.icon}
+                  description={`${group.items.length} ${group.items.length === 1 ? 'task' : 'tasks'}`}
+                >
+                  <ul className="-mx-3 flex flex-col">
+                    {group.items.map((task) => (
+                      <TaskItem key={task.id} task={task} showDue />
+                    ))}
+                  </ul>
+                </PlannerCard>
+              ))}
+            </div>
           ))}
         </div>
       )}

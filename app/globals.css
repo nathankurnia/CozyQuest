@@ -7,10 +7,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  --font-sans: "Nunito", "Trebuchet MS", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces", Georgia, ui-serif, Georgia, serif;
+/* Not inline: the Minimal style replaces these variables. */
+@theme {
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+}
 
+@theme inline {
   --color-cat-forest: var(--cat-forest);
   --color-cat-sage: var(--cat-sage);
   --color-cat-peach: var(--cat-peach);
@@ -357,8 +360,6 @@ html[data-period] :is(body>header,body>nav,aside.bg-sidebar) {
 html[data-period] :is(body>header,body>nav) {background-size:cover;background-position:center 7%}
 html[data-period] body>nav {background-position:center 86%}
 html[data-period] aside.bg-sidebar>img,html[data-period] aside.bg-sidebar>div[aria-hidden=true]{display:none}
-html[data-period] [aria-labelledby=greeting] {background:var(--art-scene) 75% center/cover}
-html[data-period] [aria-labelledby=greeting]>div[aria-hidden=true] {background:linear-gradient(95deg,var(--card),color-mix(in srgb,var(--card) 78%,transparent) 42%,transparent 85%)}
 html[data-period] :is(.calendar-paper .period-title,.activity-book h2) {background:linear-gradient(90deg,var(--card),transparent 90%),var(--art-scene) center/cover}
 html[data-period] :is(.month-note h3,.week-grid-head>span) {background-image:var(--art-calendar)}
 html[data-period] .daily-top h2::after {content:'';display:inline-block;width:1.15em;height:.7em;border-radius:12px;background:var(--art-calendar) center/cover}
@@ -382,3 +383,281 @@ html[data-period=night] :is(.daily-week button[aria-pressed=true],.week-grid-hea
 html[data-period=night] :is(h1,h2,.paper h3,.paper p,.daily-top h2,.daily-weather button,.daily-hours,.paper label,.paper span[class*="text-[#"]) {color:var(--foreground)}
 html[data-period=night] .paper header span[aria-hidden=true]{background:var(--muted)}
 html[data-period=night] :is(.calendar-paper .period-title,.activity-book h2){background-image:linear-gradient(90deg,var(--card),#19192877 70%),var(--art-scene)}
+
+/* Illustrated workspace and journal panels */
+html[data-period] {
+  --rim:color-mix(in srgb,var(--primary) 25%,var(--card));
+  --tinted:color-mix(in srgb,var(--primary) 10%,var(--card));
+  --panel-shadow:0 2px 3px #20161112,0 8px 21px -12px #291b144a,inset 0 1px #ffffff38;
+}
+html[data-period=night] {
+  --panel-shadow:0 3px 14px #04081445,inset 0 1px #ffffff13;
+  --rim:color-mix(in srgb,var(--primary) 27%,var(--card));
+}
+html[data-period=night][data-theme=forest] {--card:#203839;--muted:#325050;--border:#486260}
+html[data-period=night][data-theme=orchard] {--card:#392c31;--muted:#503c40;--border:#69504b}
+html[data-period=night][data-theme=coast] {--card:#2c2d48;--muted:#41405d;--border:#595775}
+/* Quiet, resolution-independent backdrops. Keep illustrations inside the banners. */
+.journal-main {
+  isolation:isolate;
+  --sky:#edf3e6; --horizon:#f8f2de; --land:#98b497;
+  --contours:radial-gradient(ellipse 85% 50% at 0% 127%,var(--near) 99%,transparent 100%),
+    radial-gradient(ellipse 95% 55% at 98% 122%,var(--far) 99%,transparent 100%);
+}
+html[data-theme=forest][data-period=morning] .journal-main {--sky:#f9e1c8;--horizon:#f4efda;--land:#9ab29a}
+html[data-theme=forest][data-period=night] .journal-main {--sky:#142c35;--horizon:#203f40;--land:#4d8272}
+html[data-theme=coast] .journal-main {
+  --sky:#e5e3f7;--horizon:#faf0f7;--land:#9d99d3;
+  --contours:radial-gradient(ellipse 110% 34% at 75% 124%,var(--near) 99%,transparent 100%),
+    radial-gradient(ellipse 120% 45% at 15% 124%,var(--far) 99%,transparent 100%);
+}
+html[data-theme=coast][data-period=morning] .journal-main {--sky:#f6dbe4;--horizon:#eee8fa;--land:#ac96d6}
+html[data-theme=coast][data-period=night] .journal-main {--sky:#201f39;--horizon:#333551;--land:#7774b5}
+html[data-theme=orchard] .journal-main {
+  --sky:#f9e5c7;--horizon:#fff4e2;--land:#d98b52;
+  --contours:radial-gradient(ellipse 65% 80% at 108% 143%,var(--near) 99%,transparent 100%),
+    radial-gradient(ellipse 100% 42% at 28% 117%,var(--far) 99%,transparent 100%);
+}
+html[data-theme=orchard][data-period=morning] .journal-main {--sky:#ffdbbe;--horizon:#fff0d6;--land:#d98060}
+html[data-theme=orchard][data-period=night] .journal-main {--sky:#2b2029;--horizon:#432d31;--land:#ab684b}
+.journal-main {
+  --near:color-mix(in srgb,var(--land) 26%,transparent);
+  --far:color-mix(in srgb,var(--land) 18%,transparent);
+}
+.journal-main::before {
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:var(--contours),linear-gradient(155deg,var(--sky),var(--horizon));
+}
+html[data-style=minimal] .journal-main::before {
+  background:linear-gradient(155deg,var(--sky),var(--horizon));
+}
+@media(min-width:1024px){
+  .journal-main::before {left:16rem}
+  .journal-main>div:not(:has(.character-studio)) {max-width:92rem;padding-inline:clamp(18px,2vw,34px);padding-top:20px}
+  .journal-main [aria-labelledby=greeting]>div:not([aria-hidden]) {min-height:12rem;padding:1.35rem}
+}
+html[data-period] .journal-main :is(.journal-panel,.month-tile,.activity-book,.week-note,.daily-columns>section,.daily-columns aside section,.week-grid-scroll,[aria-labelledby=greeting],.planner-banner) {
+  border:1px solid var(--rim);border-radius:16px;box-shadow:var(--panel-shadow);
+}
+html[data-period] .journal-main .journal-panel {padding:0;background-color:var(--card)}
+.journal-panel>div {padding:14px 16px}
+.journal-panel>header,.month-tile h3,.journal-main .daily-columns aside h3 {
+  background:linear-gradient(105deg,var(--tinted) 35%,transparent),radial-gradient(circle,var(--rim) .75px,transparent 1px) right/7px 7px,var(--card);
+  border-bottom:1px solid var(--rim);border-radius:15px 15px 0 0;
+}
+.journal-panel>header {padding:12px 16px;margin:0;align-items:center;flex-wrap:wrap}
+html[data-period] .journal-panel>header span[aria-hidden=true] {background:var(--primary);color:var(--primary-foreground);box-shadow:0 0 0 3px var(--card)}
+.journal-main .month-tile h3 {margin:-14px -14px 10px;padding:10px 14px}
+.journal-main .month-tile h3 small {background:var(--card)}
+.journal-main .month-tile[data-current=true] {outline:2px solid var(--primary);outline-offset:-2px}
+.journal-main>div>header {
+  background:linear-gradient(105deg,var(--card) 20%,color-mix(in srgb,var(--card) 87%,transparent)),var(--art-calendar) right center/auto 165% no-repeat;
+  border:1px solid var(--rim);border-radius:16px;padding:12px 16px;box-shadow:var(--panel-shadow);margin-bottom:14px
+}
+.journal-main:has(.calendar-week)>div>header {padding:5px 10px;margin-bottom:6px}
+html[data-period] .journal-main .activity-book {background-color:var(--card)}
+html[data-period] .activity-book .week-note {background-color:var(--card);color:var(--foreground)}
+html[data-period] .activity-book .week-note strong {background:var(--tinted);color:var(--foreground)}
+html[data-period] .activity-book .week-note[aria-pressed=true] {outline:2px solid var(--primary)}
+.theme-actions {display:flex;align-items:center;gap:6px}
+aside .theme-actions {flex-direction:column;align-items:stretch}
+.appearance {display:flex;padding:3px;background:var(--muted);border:1px solid var(--border);border-radius:13px;gap:2px}
+.appearance button {display:flex;align-items:center;justify-content:center;gap:5px;flex:1;padding:8px;min-height:34px;border-radius:9px;color:var(--foreground);font-size:13px;font-weight:600;cursor:pointer}
+.appearance button:hover {background:var(--card)}
+.appearance button[aria-pressed=true] {background:var(--primary);color:var(--primary-foreground);box-shadow:0 1px 5px #0002}
+.theme-actions .appearance {background:#12141d61;border-color:#fff4}
+.theme-actions .appearance button {color:white;padding:5px;font-size:12px}
+.theme-actions .appearance button:is(:hover,[aria-pressed=true]) {background:var(--card);color:var(--foreground)}
+body>header .theme-actions span {display:none}
+body>header .theme-actions>button {padding:8px}
+body>header .appearance button {width:34px}
+@media(max-width:370px){
+  body>header:has(.theme-actions){padding-inline:7px;gap:4px}
+  body>header .appearance button {width:30px}
+  .journal-main:has(.calendar-week)>div>header {padding:2px 4px}
+}
+
+/* Settings previews use the current palette in either layout. */
+.style-option {position:relative;text-align:left;border:2px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer}
+.style-option:hover {background:var(--tinted)}
+.style-option[aria-pressed=true] {border-color:var(--primary)}
+.style-option[aria-pressed=true]::after {content:"✓";position:absolute;right:10px;top:10px;background:var(--primary);color:var(--primary-foreground);border-radius:50%;width:24px;line-height:24px;text-align:center}
+.style-sample {display:grid;grid-template-columns:18% 1fr 1fr;grid-template-rows:32px 48px;gap:6px;padding:10px;background:var(--tinted)}
+.style-sample::before {content:"";grid-row:span 2;background:var(--sidebar);border-radius:4px}
+.style-sample i {border-radius:4px;background:linear-gradient(var(--primary) 0 0) 10px 9px/35% 4px no-repeat,linear-gradient(var(--border) 0 0) 10px 19px/63% 3px no-repeat,var(--card)}
+.style-sample i:first-child {grid-column:span 2}
+.sample-cozy {background:var(--art-scene) center/cover}
+.sample-cozy::before {background:var(--art-sidebar) center/cover}
+.sample-cozy i {border-radius:10px;opacity:.88}
+
+/* Minimal keeps the user's palette and time preference. */
+html[data-style=minimal] {
+  --font-display:system-ui,sans-serif;
+  --font-sans:system-ui,sans-serif;
+  --panel-shadow:0 1px 3px #2019110a;
+  --rim:color-mix(in srgb,var(--foreground) 14%,var(--card));
+  --tinted:color-mix(in srgb,var(--primary) 6%,var(--card));
+}
+html[data-style=minimal] body {background:color-mix(in srgb,var(--background) 60%,var(--card));font-family:var(--font-sans)}
+html[data-style=minimal] .activity-book::before,html[data-style=minimal] :is(.sidebar-tip img,.brand-sign [aria-hidden],.brand-sign .block:not(.font-display),[aria-labelledby=greeting]>div[aria-hidden]) {display:none}
+html[data-style=minimal][data-period] :is(body>header,body>nav,aside.bg-sidebar) {background:var(--sidebar);border-width:0}
+html[data-style=minimal] .brand-sign,html[data-style=minimal] .brand-sign>div {background:none;border:none;box-shadow:none;padding:0;text-align:left}
+html[data-style=minimal] .brand-sign span {text-shadow:none;color:var(--sidebar-foreground);letter-spacing:-.04em}
+html[data-style=minimal] aside.bg-sidebar nav a {box-shadow:none;border-radius:7px}
+html[data-style=minimal] aside.bg-sidebar nav a>span {background:none;color:inherit}
+html[data-style=minimal] .sidebar-tip {padding-right:12px}
+html[data-style=minimal][data-period] :is(.paper,.journal-main>div>header,.planner-banner,.activity-book,.activity-book h2,.activity-book .week-note,.activity-book .week-note small,.activity-date-heading,[aria-labelledby=greeting]) {
+  background-image:none;box-shadow:var(--panel-shadow);border-radius:9px;border-color:var(--rim)
+}
+html[data-style=minimal][data-period] :is(.journal-main>div>header,.planner-banner,[aria-labelledby=greeting],.activity-book h2) {background:var(--card);border-left:4px solid var(--primary)}
+html[data-style=minimal] .journal-main [aria-labelledby=greeting]>div:not([aria-hidden]) {min-height:0;padding:16px;gap:12px}
+html[data-style=minimal] .journal-main h1 {font-size:clamp(1.25rem,2vw,1.65rem);letter-spacing:-.03em}
+html[data-style=minimal] .journal-main :is(h1,.journal-panel>header)>svg {display:none}
+html[data-style=minimal] .journal-main .journal-panel>header span[aria-hidden=true] {background:none;box-shadow:none;color:var(--primary);width:18px;height:22px}
+html[data-style=minimal] .journal-main :is(.journal-panel>header,.month-tile h3,.daily-columns aside h3) {background:var(--tinted);border-radius:8px 8px 0 0;padding:10px 14px}
+html[data-style=minimal] .journal-panel h2 {font-size:1rem}
+html[data-style=minimal] .journal-panel>div {padding:12px 14px}
+html[data-style=minimal][data-period] .journal-main :is(.journal-panel,.month-tile,.activity-book,.week-note,.daily-columns>section,.daily-columns aside section,.week-grid-scroll,[aria-labelledby=greeting],.planner-banner) {border-radius:9px}
+html[data-style=minimal] .journal-main :is(.rounded-2xl,.rounded-xl) {border-radius:8px}
+html[data-style=minimal] .activity-book :is(h2,.week-note small,.activity-date-heading) {padding-right:8px}
+html[data-style=minimal] .planner-banner {padding:10px 16px}
+html[data-style=minimal] .planner-banner h2 {font-size:1.35rem}
+html[data-style=minimal] .calendar-week .planner-banner {padding-block:3px}
+
+
+.finish-icon {width:15px;height:15px;border:1px solid currentColor;border-radius:4px;background:currentColor}
+.finish-icon.glass {background:linear-gradient(135deg,transparent 35%,currentColor 36% 45%,transparent 46% 55%,currentColor 56% 61%,transparent 62%)}
+
+/* Keep opaque surfaces when backdrop filtering is unavailable. */
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
+  @media not (prefers-reduced-transparency:reduce) {
+    html[data-surface=glass] {
+      --frost:color-mix(in srgb,var(--card) var(--glass-preview,var(--glass-opacity,75%)),transparent);
+      --shine:#ffffff94;
+      --glass-edge:#ffffff80;
+    }
+    html[data-surface=glass][data-period=night] {
+      --shine:#ffffff26;
+      --glass-edge:#ffffff30;
+    }
+    html[data-surface=glass] .journal-main {
+      --near:color-mix(in srgb,var(--land) 40%,transparent);
+      --far:color-mix(in srgb,var(--land) 28%,transparent);
+    }
+    html[data-surface=glass][data-period][data-style] .journal-main :is(
+      .journal-panel,.month-tile,.week-grid-scroll,.daily-top,.daily-columns>section,
+      .daily-columns aside section,.activity-book,.week-note,.calendar-tools>div
+    ),html[data-surface=glass][data-period] aside.bg-sidebar .paper {
+      background:linear-gradient(125deg,#ffffff0d,transparent 48%),var(--frost);
+      border:1px solid var(--glass-edge);
+      box-shadow:inset 0 1px var(--shine),0 6px 20px #11152216;
+      -webkit-backdrop-filter:blur(18px) saturate(135%);
+      backdrop-filter:blur(18px) saturate(135%);
+    }
+    html[data-surface=glass][data-period] .journal-main :is(.journal-panel>header,.month-tile h3,.daily-columns aside h3) {
+      background:color-mix(in srgb,var(--tinted) 64%,transparent);
+      border-color:var(--glass-edge);
+    }
+    html[data-surface=glass][data-period] .journal-main .week-column:not([data-today=true]) {background-color:transparent}
+    html[data-surface=glass] aside.bg-sidebar .paper {color:var(--foreground)}
+    html[data-surface=glass] aside.bg-sidebar .sidebar-tip p {color:var(--foreground)}
+  }
+}
+
+html[data-theme=sakura] {
+  --background:#fae8ef;--foreground:#492539;--card:#fff8fa;--primary:#963c61;
+  --secondary:#f6d4e1;--muted:#f6e5ec;--muted-foreground:#765064;--border:#e9c6d3;
+  --sidebar:#602b49;--sidebar-primary:#ffdfec;--sidebar-primary-foreground:#54243e;
+  --wood:#994865;--wood-light:#cd7990;--wood-dark:#582139;--cat-sage:#bb6288
+}
+html[data-theme=dunes] {
+  --background:#f6ead5;--foreground:#193d47;--card:#fffaf0;--primary:#17616b;
+  --secondary:#f4dfb9;--muted:#eee8da;--muted-foreground:#506369;--border:#d9cdb5;
+  --sidebar:#164653;--sidebar-primary:#ffdf9f;--sidebar-primary-foreground:#193e49;
+  --wood:#23606a;--wood-light:#539199;--wood-dark:#143644;--cat-sage:#be8348
+}
+html[data-theme=sakura][data-period=night] {
+  --background:#291b2b;--foreground:#fff1f6;--card:#40293c;--primary:#ffaccb;
+  --secondary:#60394c;--muted:#51344b;--muted-foreground:#e8c9d9;--border:#785268;--sidebar:#321a30
+}
+html[data-theme=dunes][data-period=night] {
+  --background:#102334;--foreground:#fff4df;--card:#1c3446;--primary:#ffcd83;
+  --secondary:#315164;--muted:#2a4357;--muted-foreground:#c6d7dc;--border:#516c7c;--sidebar:#102538
+}
+html:is([data-theme=sakura],[data-theme=dunes]) {
+  --card-foreground:var(--foreground);--primary-foreground:var(--card);--secondary-foreground:var(--foreground);
+  --popover:var(--card);--popover-foreground:var(--foreground);--accent:var(--secondary);--accent-foreground:var(--foreground);
+  --input:var(--border);--ring:var(--primary);--cat-forest:var(--primary);--sidebar-foreground:#fffafa;
+  --sidebar-accent:var(--wood);--sidebar-border:var(--wood-light);--sidebar-ring:var(--sidebar-primary)
+}
+html:is([data-theme=sakura],[data-theme=dunes]) :is(h1,h2,.paper h3,.paper p.font-display) {color:var(--foreground)}
+html:is([data-theme=sakura],[data-theme=dunes]) .week-grid-head {background:var(--muted)}
+html[data-theme=sakura] .journal-main {--sky:#f7dce8;--horizon:#fff5ee;--land:#d486a3}
+html[data-theme=sakura][data-period=morning] .journal-main {--sky:#ffd8ce;--horizon:#fff1de;--land:#d99197}
+html[data-theme=sakura][data-period=night] .journal-main {--sky:#281930;--horizon:#502942;--land:#bb648b}
+html[data-theme=dunes] .journal-main {--sky:#c8e5e6;--horizon:#fae9c8;--land:#d39859}
+html[data-theme=dunes][data-period=morning] .journal-main {--sky:#ffdcc4;--horizon:#fff1ce;--land:#d18e55}
+html[data-theme=dunes][data-period=night] .journal-main {--sky:#102137;--horizon:#214960;--land:#6f99ac}
+
+html[data-style=cozy] [aria-labelledby=greeting] {background:var(--card)}
+html[data-style=cozy][data-period] [aria-labelledby=greeting]>.greeting-art {
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:var(--art-greeting) 75% center/cover no-repeat;
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.03),rgba(0,0,0,.15) var(--fade,36%),rgba(0,0,0,.72) var(--clear,78%),black);
+}
+
+.greeting-content h1 {overflow-wrap:anywhere}
+.greeting-content>div:first-child {min-width:0}
+html[data-style=cozy] .greeting-content .paper {background-color:color-mix(in srgb,var(--card) 92%,transparent);border-color:var(--rim)}
+@media(max-width:850px),(min-width:1024px) and (max-width:1180px) {
+  .greeting-art {--fade:52%}
+}
+@media(max-width:639px) {
+  .greeting-art {--fade:65%;--clear:94%}
+  html[data-style=cozy] .greeting-content {padding:16px;gap:12px}
+  html[data-style=cozy] .greeting-content .paper {padding:6px 10px;font-size:12px}
+  html[data-style=cozy] .greeting-content dl {flex-direction:row;flex-wrap:wrap;gap:10px}
+  html[data-style=cozy] .greeting-content p {max-width:78%}
+  html[data-style=cozy] .greeting-content h1 {font-size:25px;max-width:85%}
+}
+
+html[data-theme=winter] {
+  --background:#e5f0f8;--foreground:#213754;--card:#f8fcff;--primary:#305e89;
+  --secondary:#d7e9f4;--muted:#e4edf7;--muted-foreground:#49627c;--border:#b8d2e6;
+  --sidebar:#203a59;--sidebar-primary:#d9f2ff;--sidebar-primary-foreground:#142d49;
+  --wood:#457599;--wood-light:#78a4c2;--wood-dark:#223952;--cat-sage:#6b92b8;
+  --card-foreground:var(--foreground);--primary-foreground:var(--card);--secondary-foreground:var(--foreground);
+  --popover:var(--card);--popover-foreground:var(--foreground);--accent:var(--secondary);--accent-foreground:var(--foreground);
+  --input:var(--border);--ring:var(--primary);--cat-forest:var(--primary);--sidebar-foreground:#fafcff;
+  --sidebar-accent:var(--wood);--sidebar-border:var(--wood-light);--sidebar-ring:var(--sidebar-primary)
+}
+html[data-theme=winter][data-period=night] {
+  --background:#101b33;--foreground:#eff9ff;--card:#1d304d;--primary:#a2e3ff;
+  --secondary:#30496c;--muted:#2a4160;--muted-foreground:#c5dcef;--border:#4f6c91;--sidebar:#0f1b35
+}
+html[data-theme=winter] :is(h1,h2,.paper h3,.paper p.font-display) {color:var(--foreground)}
+html[data-theme=winter] .week-grid-head {background:var(--muted)}
+html[data-theme=winter] .journal-main {--sky:#d3e6fb;--horizon:#f8fcff;--land:#8ab5de}
+html[data-theme=winter][data-period=morning] .journal-main {--sky:#efdfe9;--horizon:#e1f4ff;--land:#8da7d6}
+html[data-theme=winter][data-period=night] .journal-main {--sky:#101d39;--horizon:#254465;--land:#6fadd2}
+html[data-style=cozy]:is([data-theme=winter],[data-theme=sakura],[data-theme=dunes]) :is(body>header,body>nav) {
+  background:linear-gradient(#10162699,#111624b5),var(--art-sidebar) center/cover,var(--sidebar);
+}
+html[data-style=cozy]:is([data-theme=winter],[data-theme=sakura],[data-theme=dunes]) .journal-main>div>header:has(h1) {
+  background:var(--card);
+}
+html[data-style=cozy]:is([data-theme=winter],[data-theme=sakura],[data-theme=dunes]) main:has(.planner-sheet)>div>header h1::after {
+  content:"";width:1.35em;height:1.25em;background:var(--art-calendar) center/contain no-repeat;
+}
+
+/* Keep both ends of the sidebar artwork anchored as the viewport changes. */
+html[data-period][data-style=cozy] aside.bg-sidebar {
+  background:linear-gradient(180deg,#12142512,#12142555 19%,#12142544 67%,#1214250a),var(--art-sidebar) center/100% 100% no-repeat,var(--sidebar);
+  padding-bottom:clamp(0px,calc(100dvh - 780px),155px);
+}
+html[data-period][data-style=cozy] aside.bg-sidebar nav {
+  text-shadow:0 1px 3px #10101e99;
+}
+html[data-period][data-style=cozy] aside.bg-sidebar nav :is([aria-current=page],[data-active=true]) {
+  text-shadow:none;
+}

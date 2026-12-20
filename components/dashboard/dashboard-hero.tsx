@@ -26,12 +26,9 @@ export function DashboardHero() {
       className="relative isolate overflow-hidden rounded-2xl border border-[#e0d4b8] bg-[#f4ecd9] shadow-[0_6px_18px_-10px_rgba(60,70,40,0.3)]"
     >
 
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-r from-[#f4ecd9] via-[#f4ecd9]/80 to-transparent md:via-[#f4ecd9]/45"
-      />
+      <div aria-hidden="true" className="greeting-art" />
 
-      <div className="flex min-h-52 flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-7 lg:min-h-60">
+      <div className="greeting-content flex min-h-52 flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-7 lg:min-h-60">
         <div className="flex flex-col gap-4">
           <div>
             <h1

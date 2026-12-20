@@ -21,7 +21,11 @@ Open http://localhost:3000. For production, run `npm run build && npm start`.
 
 ## Spotify player
 
-Shows the current song with previous, play/pause and next. It controls Spotify on whichever device is already playing; it does not play audio itself. The owner of the Spotify developer app needs Premium, and so does anyone using the playback controls.
+Shows the current song with previous, play/pause and next. It controls Spotify on whichever device is already playing; it does not play audio itself. The player also has seek, shuffle, repeat and likes, with volume, devices and the queue under **Controls**. **Your songs** opens the Music page, where you can play your Liked Songs and playlists, search, see your recent and top music, and create a private focus playlist. Spotify may not share the songs of some playlists made by others.
+
+**Focus sessions** (Dashboard and Music) run a timer that plays a playlist and pauses it for breaks. Start one from today's schedule to use the playlist of that event's category. Choose playlists by category, or by theme and time of day, on the Music page. The daily planner can keep a **song of the day**.
+
+ The owner of the Spotify developer app needs Premium, and so does anyone using the playback controls.
 
 1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and select **Web API**.
 2. Add the Redirect URIs you need, exactly as written (Spotify does not accept `localhost`):
@@ -36,7 +40,7 @@ Shows the current song with previous, play/pause and next. It controls Spotify o
 
 4. Select **Connect Spotify** in the player or in Settings.
 
-The Client ID is built into the app, so rebuild the Windows and iOS apps after changing it. To let someone else sign in, add their Spotify account under **User Management** in the dashboard. Spotify asks for a new sign-in after 180 days.
+The Client ID is built into the app, so rebuild the Windows and iOS apps after changing it. To let someone else sign in, add their Spotify account under **User Management** in the dashboard. Spotify asks for a new sign-in after 180 days. Sign-ins made before likes and listening history were added must be renewed once, from **Find music** on the Music page.
 
 ## Limitations
 

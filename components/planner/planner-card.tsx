@@ -25,7 +25,7 @@ export function PlannerCard({
     <section
       aria-labelledby={id}
       className={cn(
-        'paper relative flex flex-col rounded-2xl border border-[#e0d4b8] bg-card p-4 shadow-[0_1px_0_rgba(255,255,255,0.7)_inset,0_6px_18px_-10px_rgba(60,70,40,0.25)] sm:p-5',
+        'journal-panel paper relative flex flex-col rounded-2xl border border-[#e0d4b8] bg-card p-4 shadow-[0_1px_0_rgba(255,255,255,0.7)_inset,0_6px_18px_-10px_rgba(60,70,40,0.25)] sm:p-5',
         className,
       )}
     >

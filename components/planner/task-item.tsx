@@ -54,7 +54,7 @@ export function TaskItem({ task, showDue = false }: { task: PlannerTask; showDue
       <Button
         variant="ghost"
         size="icon-sm"
-        className="rounded-lg text-muted-foreground opacity-100 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+        className="rounded-lg text-muted-foreground hover:text-destructive"
         onClick={() => deleteTask(task.id)}
         aria-label={`Delete task: ${task.title}`}
       >

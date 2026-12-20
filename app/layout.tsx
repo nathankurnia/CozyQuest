@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from 'next'
+import { Fredoka, Nunito } from 'next/font/google'
 import './globals.css'
 
+// Downloaded at build time and served by the app, so they also work offline.
+const nunito = Nunito({ subsets: ['latin', 'latin-ext'], variable: '--font-nunito' })
+const fredoka = Fredoka({ subsets: ['latin', 'latin-ext'], variable: '--font-fredoka' })
 
 export const metadata: Metadata = {
   title: {
@@ -30,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className="bg-background">
+    <html lang="en" className={`bg-background ${nunito.variable} ${fredoka.variable}`}>
       <body className="antialiased">
         {children}
       </body>

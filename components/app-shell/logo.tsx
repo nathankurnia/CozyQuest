@@ -1,3 +1,6 @@
+'use client'
+
+import { useHomeTransition } from '@/components/planner/use-planner-entrance'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 
@@ -5,12 +8,14 @@ const woodBg =
   'bg-[linear-gradient(180deg,var(--wood-light)_0%,var(--wood)_45%,var(--wood-dark)_100%)] [background-blend-mode:multiply]'
 
 export function Logo({ className, size = 'sign' }: { className?: string; size?: 'sign' | 'compact' }) {
+  const returnHome = useHomeTransition()
   if (size === 'compact') {
     return (
       <Link
         href="/"
+        onNavigate={returnHome}
         className={cn(
-          'relative rounded-lg border-2 border-[var(--wood-dark)] px-3 py-1 shadow-[0_3px_0_var(--wood-dark)] outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/70',
+          'brand-sign relative rounded-lg border-2 border-[var(--wood-dark)] px-3 py-1 shadow-[0_3px_0_var(--wood-dark)] outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/70',
           woodBg,
           className,
         )}
@@ -25,8 +30,9 @@ export function Logo({ className, size = 'sign' }: { className?: string; size?: 
   return (
     <Link
       href="/"
+      onNavigate={returnHome}
       className={cn(
-        'group relative block outline-none focus-visible:[&>div]:ring-3 focus-visible:[&>div]:ring-sidebar-ring/70',
+        'brand-sign group relative block outline-none focus-visible:[&>div]:ring-3 focus-visible:[&>div]:ring-sidebar-ring/70',
         className,
       )}
     >

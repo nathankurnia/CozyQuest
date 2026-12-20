@@ -43,10 +43,27 @@ export interface PlannerTask {
   notes?: string
 }
 
-export interface DailyEntry { goals?: string[]; notes?: string; weather?: string; checked?: string[] }
+export interface DailySong { title: string; subtitle: string; uri: string; url?: string; artwork?: string }
+export interface DailyEntry { goals?: string[]; notes?: string; weather?: string; checked?: string[]; song?: DailySong }
+
+/** A Spotify playlist the user chose. The name is kept so it shows without asking Spotify. */
+export interface PlaylistPick { uri: string; name: string }
+export interface MusicPreferences {
+  workMinutes?: number
+  breakMinutes?: number
+  focus?: PlaylistPick
+  categories?: Partial<Record<CategoryId, PlaylistPick>>
+  /** Keyed by theme and time of day, such as "forest-morning". */
+  scenes?: Record<string, PlaylistPick>
+}
 
 export interface Preferences {
-  theme?: 'forest' | 'coast' | 'orchard'
+  glassOpacity?: number
+  music?: MusicPreferences
+  surface?: 'solid' | 'glass'
+  appStyle?: 'cozy' | 'minimal'
+  appearance?: 'auto' | 'light' | 'dark'
+  theme?: 'forest' | 'coast' | 'orchard' | 'sakura' | 'dunes' | 'winter'
   days?: Record<string, DailyEntry>
   profileComplete?: boolean
   birthday?: string

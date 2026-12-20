@@ -28,7 +28,7 @@ export function EmptyState({
           alt=""
           width={88}
           height={88}
-          className="mb-3 rounded-full mix-blend-multiply"
+          className="mb-3 rounded-full mix-blend-multiply dark:mix-blend-normal"
         />
       )}
       <p className="font-bold text-foreground">{title}</p>

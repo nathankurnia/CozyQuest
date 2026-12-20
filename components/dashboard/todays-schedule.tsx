@@ -1,5 +1,6 @@
 'use client'
 
+import { CalendarClock } from 'lucide-react'
 import { EmptyState } from '@/components/planner/empty-state'
 import { EventTimeline } from '@/components/planner/event-timeline'
 import { AddEventButton } from '@/components/planner/event-form-dialog'
@@ -16,6 +17,7 @@ export function TodaysSchedule({ className }: { className?: string }) {
   return (
     <PlannerCard
       title={isToday ? "Today's Schedule" : formatDate(selectedDate, { weekday: 'long' })}
+      icon={CalendarClock}
       headingId="todays-schedule"
       description={
         isLoading

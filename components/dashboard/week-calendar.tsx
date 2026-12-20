@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarRange, ChevronLeft, ChevronRight } from 'lucide-react'
 import { CategoryDot } from '@/components/planner/category-chip'
 import { PlannerCard } from '@/components/planner/planner-card'
 import { usePlanner } from '@/components/planner/planner-provider'
@@ -20,6 +20,7 @@ export function WeekCalendar({ className }: { className?: string }) {
   return (
     <PlannerCard
       title="This Week"
+      icon={CalendarRange}
       description={isLoading ? 'Loading…' : rangeLabel}
       className={className}
       action={

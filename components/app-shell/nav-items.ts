@@ -9,7 +9,7 @@ export interface NavItem {
 }
 
 export const allItems: NavItem[] = [
-  { href: '/', label: 'Dashboard', icon: House },
+  { href: '/dashboard', label: 'Dashboard', icon: House },
   { href: '/calendar', label: 'Calendar', icon: CalendarDays },
   { href: '/activities', label: 'Activities', icon: List },
   { href: '/tasks', label: 'Tasks', icon: ListChecks },

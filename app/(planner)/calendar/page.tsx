@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react'
 import type { Metadata } from 'next'
 import { CalendarWorkspace } from '@/components/calendar/calendar-workspace'
 import { AddEventButton } from '@/components/planner/event-form-dialog'
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: 'Calendar' }
 export default function CalendarPage() {
   return (
     <>
-      <PageHeader title="Calendar" description="Plan your day, week, or month." action={<AddEventButton />} />
+      <PageHeader icon={CalendarDays} title="Calendar" description="Plan your day, week, or month." action={<AddEventButton />} />
       <CalendarWorkspace />
     </>
   )

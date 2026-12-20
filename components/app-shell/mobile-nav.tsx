@@ -12,7 +12,10 @@ import { NAV_ITEMS, isNavActive } from './nav-items'
 export function MobileHeader() {
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b-4 border-[var(--wood-dark)] bg-sidebar bg-[url('/images/sidebar-leaves.png')] bg-cover bg-center px-4 py-3 bg-blend-multiply lg:hidden">
-      <Logo size="compact" />
+      <div className="flex items-end gap-2">
+        <Logo size="compact" />
+        <Image src="/images/navbar-character.webp" alt="" width={30} height={72} className="pointer-events-none -mb-3 h-12 w-auto max-[359px]:hidden" />
+      </div>
       <ThemeButton />
     </header>
   )
@@ -26,7 +29,6 @@ export function MobileNav() {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 border-t-4 border-[var(--wood-dark)] bg-sidebar bg-[url('/images/sidebar-leaves.png')] bg-cover bg-center bg-blend-multiply pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <Image src="/images/navbar-character.webp" alt="" width={30} height={72} className="pointer-events-none absolute right-3 bottom-full h-14 w-auto" />
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {NAV_ITEMS.filter((item) => ['/', '/calendar', '/tasks', '/reminders', '/settings'].includes(item.href)).map(({ href, label, icon: Icon }) => {
           if(href==='/calendar') return <ScheduleMenu key={href} mobile />

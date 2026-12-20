@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useState, useEffect } 
 import useSWR from 'swr'
 import { PLANNER_CATEGORIES } from '@/lib/planner/categories'
 import { toISODate } from '@/lib/planner/date'
+import { periodOf } from '@/lib/planner/music'
 import { createMockPlannerData } from '@/lib/planner/mock-data'
 import { mockPlannerRepository, type PlannerRepository } from '@/lib/planner/repository'
 import type {
@@ -78,13 +79,14 @@ export function PlannerProvider({
     const theme = preferences.theme ?? 'forest'
     const tint = document.querySelector('meta[name="theme-color"]')
     const refresh = () => {
-      const hour = new Date().getHours()
-      const period = hour < 4 || hour >= 18 ? 'night' : hour < 10 ? 'morning' : 'day'
+      const period = periodOf(preferences.appearance)
+      root.dataset.surface = preferences.surface ?? 'solid'
+      root.dataset.style = preferences.appStyle ?? 'cozy'
       root.dataset.theme = theme
       root.dataset.period = period
       root.classList.toggle('dark', period === 'night')
       const base = '/images/periods/' + theme + '-' + period
-      for (const part of ['scene', 'sidebar', 'calendar', 'activities']) {
+      for (const part of ['scene', 'sidebar', 'calendar', 'activities', 'greeting']) {
         const suffix = part === 'scene' ? '' : '-' + part
         root.style.setProperty('--art-' + part, 'url("' + base + suffix + '.webp")')
       }
@@ -99,10 +101,18 @@ export function PlannerProvider({
       window.removeEventListener('focus', refresh)
       document.removeEventListener('visibilitychange', refresh)
       root.classList.remove('dark')
+      delete root.dataset.surface
+      delete root.dataset.style
       delete root.dataset.theme
       delete root.dataset.period
     }
-  }, [preferences.theme])
+  }, [preferences.theme, preferences.appearance, preferences.appStyle, preferences.surface])
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.style.setProperty('--glass-opacity', (preferences.glassOpacity ?? 75) + '%')
+    return () => { root.style.removeProperty('--glass-opacity') }
+  }, [preferences.glassOpacity])
 
   const updatePreferences = useCallback(
     async (patch: Partial<Preferences>) => {

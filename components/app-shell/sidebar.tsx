@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Leaf } from 'lucide-react'
+import { FocusStatus } from '@/components/focus/focus-card'
 import { SpotifyPlayer } from '@/components/spotify/spotify-player'
 import { cn } from '@/lib/utils'
 import { ScheduleMenu } from './schedule-menu'
@@ -50,7 +51,7 @@ export function Sidebar() {
                   <span
                     className={cn(
                       'flex size-7 items-center justify-center rounded-lg',
-                      active ? 'bg-[#dfe6cf] text-primary' : 'bg-black/15',
+                      active ? 'bg-sidebar-primary-foreground/10 text-sidebar-primary-foreground' : 'bg-black/15',
                     )}
                   >
                     <Icon className="size-4" aria-hidden="true" />
@@ -65,8 +66,9 @@ export function Sidebar() {
       <div className="px-5 py-3"><ThemeButton /></div>
 
       <div className="mt-auto px-4 pt-6 pb-5">
+        <FocusStatus />
         <SpotifyPlayer className="mb-4 shadow-[0_4px_0_rgba(0,0,0,0.2)]" />
-        <div className="paper relative rounded-2xl border-2 border-[#d9c79f] bg-[#f3ead6] p-3 pr-20 text-[#3b3322] shadow-[0_4px_0_rgba(0,0,0,0.2)]">
+        <div className="sidebar-tip paper relative rounded-2xl border-2 border-[#d9c79f] bg-[#f3ead6] p-3 pr-20 text-[#3b3322] shadow-[0_4px_0_rgba(0,0,0,0.2)]">
           <p className="flex items-center gap-1.5 font-display text-sm font-semibold">
             <Leaf className="size-3.5 text-primary" aria-hidden="true" />
             {"Today's tip"}

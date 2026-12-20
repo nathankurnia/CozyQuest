@@ -1,0 +1,49 @@
+/* Refinements layered over globals.css. */
+html[data-period=night] {--destructive:#ffa596}
+
+/* Page headers fade into the full scene, so the artwork has no visible edge. */
+html[data-period] .journal-main>div>header {
+  background:linear-gradient(90deg,var(--card) 34%,color-mix(in srgb,var(--card) 72%,transparent) 64%,color-mix(in srgb,var(--card) 12%,transparent)),var(--art-scene) 75% 62%/cover no-repeat;
+}
+
+/* Finished events recede through colour; fading the whole row made text unreadable. */
+.event-past :is(h3,p:first-child) {color:var(--muted-foreground)}
+.event-past .border-l-4 {border-left-color:color-mix(in srgb,var(--muted-foreground) 45%,transparent)}
+
+.theme-actions .appearance button[aria-pressed=true] {background:var(--sidebar-primary);color:var(--sidebar-primary-foreground)}
+
+@media(max-width:639px) {
+  html[data-period] .journal-main>div>header {
+    background:linear-gradient(100deg,var(--card) 62%,color-mix(in srgb,var(--card) 35%,transparent)),var(--art-scene) 80% 62%/cover no-repeat;
+  }
+  html[data-period] [aria-labelledby=greeting]>div[aria-hidden=true] {
+    background:linear-gradient(var(--card),color-mix(in srgb,var(--card) 88%,transparent) 48%,transparent);
+  }
+}
+
+/* Night neutrals follow each theme's own hue instead of sharing lavender. */
+html[data-period=night][data-theme=forest] {
+  --cat-sage:#86b594;--accent:#3d5f50;--input:#5f7d78;--ring:#8fc4a4;--sidebar:#13262a;
+}
+html[data-period=night][data-theme=orchard] {
+  --cat-sage:#c99a76;--accent:#6b4436;--input:#80645f;--ring:#e0a06f;--sidebar:#2b1a18;
+}
+
+/* Activities: one clear banner, without a cropped thumbnail on every day. */
+html[data-period] .journal-main .activity-book h2 {
+  display:flex;align-items:center;padding-left:14px;border-radius:12px;
+  background:linear-gradient(90deg,var(--card) 26%,color-mix(in srgb,var(--card) 60%,transparent) 52%,transparent 85%),var(--art-scene) 100% 62%/75% auto no-repeat;
+  background-blend-mode:normal;
+}
+html[data-period] :is(.activity-book .week-note small,.activity-date-heading) {background-image:none;padding-right:0}
+@media(min-width:1280px) {
+  .activity-book .week-sheet {grid-template-columns:repeat(7,minmax(0,1fr))}
+}
+@media(max-width:639px) {
+  html[data-period] .journal-main .activity-book h2 {
+    background-image:linear-gradient(90deg,var(--card) 60%,color-mix(in srgb,var(--card) 35%,transparent)),var(--art-scene);
+  }
+}
+
+/* Category chips carry fixed dark ink, which disappears on night surfaces. */
+html[data-period=night] .journal-main span[class*="text-[#"] {color:var(--foreground)}

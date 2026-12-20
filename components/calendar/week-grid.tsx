@@ -9,16 +9,21 @@ export function WeekGrid({ days, events, today, openDay }: { days:string[]; even
     <div className="week-grid-body">
       <div className="week-times">{Array.from({length:24},(_,h)=><span key={h}>{String(h).padStart(2,'0')}:00</span>)}</div>
       {days.map(day=>{
-        const items=events.filter(e=>e.date===day)
+        const items=events.filter(e=>e.date===day).sort((a,b)=>timeToMinutes(a.start)-timeToMinutes(b.start))
         const ends:number[]=[]
-        return <div className="week-column" key={day}>{items.map(e=>{
+        let cluster={lanes:0}
+        const blocks=items.flatMap(e=>{
           const start=timeToMinutes(e.start),end=timeToMinutes(e.end)
-          if(!Number.isFinite(start)||!(end>start))return null
+          if(!Number.isFinite(start)||!(end>start))return []
+          if(ends.every(t=>t<=start)){ ends.length=0; cluster={lanes:0} }
           let lane=ends.findIndex(t=>t<=start)
           if(lane<0)lane=ends.length
           ends[lane]=end
-          const peers=items.filter(other=>timeToMinutes(other.start)<end && timeToMinutes(other.end)>start).length
-          const width=100/Math.max(lane+1,peers)
+          cluster.lanes=ends.length
+          return [{e,start,end,lane,cluster}]
+        })
+        return <div className="week-column" data-today={day===today} key={day}>{blocks.map(({e,start,end,lane,cluster})=>{
+          const width=100/cluster.lanes
           return <button key={e.id} className={'week-booking '+TONE_STYLES[getCategory(e.categoryId).tone].soft}
             title={e.start+'–'+e.end+' '+e.title} aria-label={e.start+'–'+e.end+' '+e.title}
             style={{top:start/1440*100+'%',height:(end-start)/1440*100+'%',left:lane*width+'%',width:width+'%'}}

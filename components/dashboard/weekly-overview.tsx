@@ -1,5 +1,6 @@
 'use client'
 
+import { ChartColumn } from 'lucide-react'
 import { PlannerCard } from '@/components/planner/planner-card'
 import { usePlanner } from '@/components/planner/planner-provider'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -31,6 +32,7 @@ export function WeeklyOverview({ className }: { className?: string }) {
   return (
     <PlannerCard
       title="Weekly Overview"
+      icon={ChartColumn}
       description={
         isLoading || totalMinutes === 0
           ? 'How your week is shaping up'

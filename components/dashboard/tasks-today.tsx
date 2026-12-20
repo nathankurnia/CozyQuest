@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { ListChecks, Plus } from 'lucide-react'
 import { EmptyState } from '@/components/planner/empty-state'
 import { PlannerCard } from '@/components/planner/planner-card'
 import { usePlanner } from '@/components/planner/planner-provider'
@@ -32,6 +32,7 @@ export function TasksToday({ className }: { className?: string }) {
   return (
     <PlannerCard
       title="Tasks for Today"
+      icon={ListChecks}
       description={isLoading ? 'Loading…' : `${done} of ${todays.length} done`}
       className={className}
       action={<AddTaskButton defaultDate={today} variant="outline" label="Add" className="h-8" />}

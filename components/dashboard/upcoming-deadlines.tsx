@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { CalendarClock, CheckSquare } from 'lucide-react'
+import { CalendarClock, CheckSquare, Flag } from 'lucide-react'
 import { CategoryChip } from '@/components/planner/category-chip'
 import { EmptyState } from '@/components/planner/empty-state'
 import { PlannerCard } from '@/components/planner/planner-card'
@@ -39,6 +39,7 @@ export function UpcomingDeadlines({ className }: { className?: string }) {
   return (
     <PlannerCard
       title="Upcoming Deadlines"
+      icon={Flag}
       description="Coming up on the trail"
       className={className}
       action={
