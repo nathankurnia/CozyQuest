@@ -18,6 +18,7 @@ Open http://localhost:3000. For production, run `npm run build && npm start`.
 - Scheduling: dashboard, calendar (from 2025 up to two years ahead), tasks, reminders, settings, built-in and custom categories.
 - Events can last all day and repeat every week, month or year. Repeating tasks add the next one when completed.
 - Search for events and tasks with **Ctrl+K**.
+- The sidebar switches between a tip and the Bible verse of the day each minute or on click. Verses are from the World English Bible (public domain) and live in `lib/verses.json`.
 - Notifications for event reminders and the focus timer. On a computer, CozyQuest must be open or minimized. On iOS the system shows them when the app is closed too.
 - Game: character customizer, starter room and click-to-place grid editor, coins/XP from tasks, furniture shop, housing tiers, room palette themes, daily quests.
 - Persistent demo state is saved to browser localStorage; it does not sync between devices or provide authenticated accounts.
