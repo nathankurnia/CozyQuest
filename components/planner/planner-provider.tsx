@@ -2,11 +2,12 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, useEffect } from 'react'
 import useSWR from 'swr'
+import { useNow } from './use-now'
 import { PLANNER_CATEGORIES, findCategory } from '@/lib/planner/categories'
-import { addDays, toISODate } from '@/lib/planner/date'
+import { addDays } from '@/lib/planner/date'
 import { periodOf } from '@/lib/planner/music'
 import { createId, createMockPlannerData } from '@/lib/planner/mock-data'
-import { FIRST_YEAR, YEARS_AHEAD, expandEvents } from '@/lib/planner/repeat'
+import { FIRST_YEAR, YEARS_AHEAD, expandEvents, toggleTask } from '@/lib/planner/repeat'
 import { mockPlannerRepository, type PlannerRepository } from '@/lib/planner/repository'
 import type {
   Category,
@@ -73,8 +74,11 @@ export function PlannerProvider({
     if (data) void repository.save(data).catch((e) => console.error('Could not save planner', e))
   }, [data, repository])
 
-  const [today] = useState(() => toISODate(new Date()))
-  const [selectedDate, setSelectedDate] = useState(today)
+  const { date: today } = useNow()
+  // Without a choice, the selected date follows today past midnight.
+  const [pickedDate, setPickedDate] = useState<string | null>(null)
+  const selectedDate = pickedDate ?? today
+  const setSelectedDate = useCallback((date: string) => setPickedDate(date === today ? null : date), [today])
 
   const update = useCallback(
     (fn: (current: PlannerData) => PlannerData) =>
@@ -216,14 +220,12 @@ export function PlannerProvider({
       },
       toggleTask: async (id) => {
         let changed: PlannerTask | undefined
-        await update((d) => ({
-          ...d,
-          tasks: d.tasks.map((t) => {
-            if (t.id !== id) return t
-            changed = { ...t, completed: !t.completed }
-            return changed
-          }),
-        }))
+        const newId = createId('tsk')
+        await update((d) => {
+          const next = toggleTask(d.tasks, id, today, newId)
+          changed = next.find((t) => t.id === id)
+          return { ...d, tasks: next }
+        })
         if (changed) await repository.updateTask(changed)
       },
       deleteTask: async (id) => {
@@ -236,7 +238,7 @@ export function PlannerProvider({
         void update((d) => ({ ...fresh, preferences: d.preferences }))
       },
     }
-  }, [data, error, isLoading, preferences, repository, selectedDate, today, update, updatePreferences])
+  }, [data, error, isLoading, preferences, repository, selectedDate, setSelectedDate, today, update, updatePreferences])
 
   return <PlannerContext.Provider value={value}>{children}</PlannerContext.Provider>
 }

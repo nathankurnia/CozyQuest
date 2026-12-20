@@ -1,32 +1,24 @@
 'use client'
 
-import { useState } from 'react'
 import { Bell, BellRing } from 'lucide-react'
 import { CategoryChip } from '@/components/planner/category-chip'
+import { EditEventButton } from '@/components/planner/edit-event-button'
 import { EmptyState } from '@/components/planner/empty-state'
 import { AddEventButton } from '@/components/planner/event-form-dialog'
 import { PlannerCard } from '@/components/planner/planner-card'
 import { usePlanner } from '@/components/planner/planner-provider'
+import { useNow } from '@/components/planner/use-now'
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatDate, formatRelativeDay, formatTime, timeToMinutes } from '@/lib/planner/date'
+import { formatDate, formatRelativeDay, timeToMinutes } from '@/lib/planner/date'
+import { describeLead, eventTime } from '@/lib/planner/reminders'
 import { nextRepeatOnly } from '@/lib/planner/repeat'
 import type { PlannerEvent } from '@/lib/planner/types'
 
-function describeLead(minutes: number) {
-  const unit = (value: number, name: string) => `${value} ${name}${value === 1 ? '' : 's'} before`
-  if (minutes >= 1440) return unit(minutes / 1440, 'day')
-  if (minutes >= 60) return unit(minutes / 60, 'hour')
-  return `${minutes} min before`
-}
-
 export function ReminderList() {
   const { isLoading, today, events } = usePlanner()
-  const [nowMinutes] = useState(() => {
-    const now = new Date()
-    return now.getHours() * 60 + now.getMinutes()
-  })
+  const { minutes: nowMinutes } = useNow()
   const upcoming = nextRepeatOnly(events
-    .filter((e) => e.reminderMinutes !== null && (e.date > today || (e.date === today && timeToMinutes(e.start) > nowMinutes)))
+    .filter((e) => e.reminderMinutes !== null && (e.date > today || (e.date === today && (e.allDay || timeToMinutes(e.start) > nowMinutes))))
     .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)), today)
 
   if (isLoading) return <Skeleton className="h-72 rounded-3xl" />
@@ -67,10 +59,11 @@ export function ReminderList() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold">{event.title}</p>
                       <p className="text-sm text-muted-foreground">
-                        {formatTime(event.start)} · alert {describeLead(event.reminderMinutes as number)}
+                        {eventTime(event)} · alert {describeLead(event)}
                       </p>
                     </div>
                     <CategoryChip categoryId={event.categoryId} className="hidden sm:inline-flex" />
+                    <EditEventButton event={event} />
                   </li>
                 ))}
               </ul>

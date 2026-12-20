@@ -28,7 +28,7 @@ export default function HomePage() {
   const time = now.toTimeString().slice(0,5)
   const remaining = events.filter(e => e.date === date && e.end > time)
     .sort((a,b) => a.start.localeCompare(b.start))
-  const next = remaining[0]
+  const next = remaining.find(e => !e.allDay) ?? remaining[0]
   const due = tasks.filter(task => task.dueDate === date)
   const done = due.filter(task => task.completed).length
   const birthday = preferences.birthday?.slice(5) === date.slice(5)
@@ -60,9 +60,9 @@ export default function HomePage() {
         <Link className="home-item" href="/calendar" onNavigate={open('/calendar')}>
           <CalendarDays/>
           <div>
-            <span>{next ? (next.start <= time ? 'Happening now' : 'Up next') : 'Calendar'}</span>
+            <span>{next ? (next.allDay ? 'Today' : next.start <= time ? 'Happening now' : 'Up next') : 'Calendar'}</span>
             <strong>{next?.title ?? 'Your schedule is clear'}</strong>
-            <small>{next ? next.start+' – '+next.end+(next.location?' · '+next.location:'') : 'No more events scheduled for today.'}</small>
+            <small>{next ? (next.allDay ? 'All day' : next.start+' – '+next.end)+(next.location?' · '+next.location:'') : 'No more events scheduled for today.'}</small>
           </div><ChevronRight size={18}/>
         </Link>
         <Link className="home-item" href="/tasks" onNavigate={open('/tasks')}>

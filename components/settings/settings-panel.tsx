@@ -3,9 +3,12 @@
 import { Brush, Database, Palette, Shield, Sprout, UserRound } from 'lucide-react'
 import { Appearance, themes } from '@/components/app-shell/theme-button'
 import { useEffect, useRef, useState } from 'react'
+import { useBackup } from '@/components/backup/backup-provider'
+import { BackupSettings } from '@/components/backup/backup-settings'
 import { useGame } from '@/components/game/game-provider'
 import { PlannerCard } from '@/components/planner/planner-card'
 import { usePlanner } from '@/components/planner/planner-provider'
+import { NotificationSettings } from '@/components/reminders/notification-settings'
 import { Button } from '@/components/ui/button'
 import { ProfileForm } from '@/components/planner/profile-form'
 import { CategorySettings } from './category-settings'
@@ -62,6 +65,12 @@ export function SettingsPanel() {
   const [failed, setFailed] = useState(false)
   const { preferences, updatePreferences, resetDemo, clearAll } = usePlanner()
   const {game,setEnabled}=useGame()
+  const { keepCopy } = useBackup()
+  const afterCopy = async (question: string, action: () => void) => {
+    if (!window.confirm(question)) return
+    try { await keepCopy() } catch (e) { console.warn('Could not keep a copy', e) }
+    action()
+  }
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -136,10 +145,14 @@ export function SettingsPanel() {
         </div>
         {failed && <p role="alert">Could not save your design. Please try again.</p>}
       </PlannerCard>
-      <PlannerCard title="Profile" icon={UserRound} className="self-start"><ProfileForm /></PlannerCard>
+      <div className="grid min-w-0 content-start gap-5">
+      <PlannerCard title="Profile" icon={UserRound}><ProfileForm /></PlannerCard>
+      <BackupSettings />
+      </div>
 
       <div className="grid min-w-0 content-start gap-5">
       <CategorySettings />
+      <NotificationSettings />
 
       <PlannerCard title="Cozy game" icon={Sprout} description="Earn rewards for completing tasks.">
         <label className="flex items-center gap-3 text-sm font-bold text-foreground">
@@ -158,15 +171,13 @@ export function SettingsPanel() {
         description="Your planner is saved on this device."
       >
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className="rounded-xl font-bold" onClick={resetDemo}>
+          <Button variant="outline" className="rounded-xl font-bold" onClick={() => afterCopy('Replace all your events and tasks with the sample data?', resetDemo)}>
             Restore sample data
           </Button>
           <Button
             variant="destructive"
             className="rounded-xl font-bold"
-            onClick={() => {
-              if (window.confirm('Remove all events and tasks? This cannot be undone.')) clearAll()
-            }}
+            onClick={() => afterCopy('Remove all events and tasks? This cannot be undone.', clearAll)}
           >
             Clear all events &amp; tasks
           </Button>

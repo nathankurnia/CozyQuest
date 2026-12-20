@@ -8,6 +8,7 @@ import { FocusStatus } from '@/components/focus/focus-card'
 import { SpotifyPlayer } from '@/components/spotify/spotify-player'
 import { cn } from '@/lib/utils'
 import { ScheduleMenu } from './schedule-menu'
+import { SearchButton } from './search'
 import { ThemeButton } from './theme-button'
 import { Logo } from './logo'
 import { NAV_ITEMS, isNavActive } from './nav-items'
@@ -30,6 +31,8 @@ export function Sidebar() {
       <div className="px-5 pt-6 pb-5">
         <Logo />
       </div>
+
+      <div className="px-5 pb-2"><SearchButton /></div>
 
       <nav aria-label="Main" className="px-3">
         <ul className="flex flex-col gap-1">

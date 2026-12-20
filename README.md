@@ -16,9 +16,22 @@ Open http://localhost:3000. For production, run `npm run build && npm start`.
 ## Features
 
 - Scheduling: dashboard, calendar (from 2025 up to two years ahead), tasks, reminders, settings, built-in and custom categories.
-- Events can repeat every month or every year on a chosen day, for things like bills and birthdays.
+- Events can last all day and repeat every week, month or year. Repeating tasks add the next one when completed.
+- Search for events and tasks with **Ctrl+K**.
+- Notifications for event reminders and the focus timer. On a computer, CozyQuest must be open or minimized. On iOS the system shows them when the app is closed too.
 - Game: character customizer, starter room and click-to-place grid editor, coins/XP from tasks, furniture shop, housing tiers, room palette themes, daily quests.
 - Persistent demo state is saved to browser localStorage; it does not sync between devices or provide authenticated accounts.
+
+## Backup
+
+Every change is saved in the app and then copied to `cozyquest-backup.json` on the same device. The folder also keeps dated copies of the last 14 days with changes, and `cozyquest-backup-previous.json` from just before the last restore or clean-up. Spotify sign-ins are not included.
+
+- **Windows app:** automatic, in `Documents\CozyQuest`.
+- **iOS app:** automatic, in the Files app under On My iPhone › CozyQuest.
+- **Chrome and Edge:** choose a folder once under **Settings → Backup**. The browser may ask for permission again after a restart.
+- **Other browsers:** download a copy from **Settings → Backup**.
+
+Restore a backup in Settings, or on the welcome screen of a new installation.
 
 ## Spotify player
 
@@ -47,6 +60,6 @@ The Client ID is built into the app, so rebuild the Windows and iOS apps after c
 
 - Room scene and character are SVG prototypes, not finished hand-drawn sprite art.
 - Room editor is grid-click placement, not full drag-and-drop.
-- No working character walk/sit/sleep animations, server-backed economy, auth, push notifications or multiplayer.
+- No working character walk/sit/sleep animations, server-backed economy, auth or multiplayer.
 - Game rewards are for prototyping only and can be manipulated in local browser storage.
 - No hosting provider dependency; self-host via Node.js.

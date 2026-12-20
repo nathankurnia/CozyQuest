@@ -11,11 +11,13 @@ export interface Category {
 
 export type Priority = 'low' | 'medium' | 'high'
 
-/** `day` may not exist in every month; then the month's last day is used. `month` (1-12) counts for yearly events. */
+/** `day` may not exist in every month; then the month's last day is used. `month` (1-12) counts for yearly events, `weekdays` for weekly ones. */
 export interface Repeat {
-  every: 'month' | 'year'
+  every: 'week' | 'month' | 'year'
   day: number
   month: number
+  /** 1 is Monday, 7 is Sunday. */
+  weekdays?: number[]
   /** Last possible date. */
   until?: string
   /** Dates the user deleted. */
@@ -29,6 +31,8 @@ export interface PlannerEvent {
   date: string
   start: string
   end: string
+  /** Then `start` and `end` cover the whole day. */
+  allDay?: boolean
   categoryId: CategoryId
   location?: string
   notes?: string
@@ -46,6 +50,10 @@ export interface PlannerTask {
   priority: Priority
   completed: boolean
   notes?: string
+  /** Completing the task adds one for the next date. */
+  repeat?: Repeat
+  /** On a completed repeating task: the task that was added for the next date. */
+  nextId?: string
 }
 
 export interface DailySong { title: string; subtitle: string; uri: string; url?: string; artwork?: string }
@@ -64,6 +72,8 @@ export interface MusicPreferences {
 
 export interface Preferences {
   glassOpacity?: number
+  /** On unless set to false. */
+  notifications?: boolean
   music?: MusicPreferences
   /** Categories the user made. */
   categories?: Category[]

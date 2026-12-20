@@ -25,6 +25,9 @@ export async function readState(key: string): Promise<string | null> {
   }
   return window.localStorage.getItem(key)
 }
+/** Sent on window after each save, with the key as detail. */
+export const SAVED_EVENT = 'cozyquest:saved'
+
 let pending = Promise.resolve()
 export function writeState(key: string, value: string): Promise<void> {
   const save = async () => {
@@ -33,7 +36,8 @@ export function writeState(key: string, value: string): Promise<void> {
       await (await database()).run('INSERT INTO state(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', [key,value])
     } else window.localStorage.setItem(key,value)
   }
-  pending = pending.catch(() => {}).then(save)
+  const announce = () => { window.dispatchEvent(new CustomEvent(SAVED_EVENT, { detail: key })) }
+  pending = pending.catch(() => {}).then(save).then(announce)
   return pending
 }
 

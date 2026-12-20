@@ -2,8 +2,10 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useSWRConfig } from 'swr'
+import { usePlanner } from '@/components/planner/planner-provider'
 import { PLAYER_KEY, spotifyErrorMessage } from '@/components/spotify/use-spotify'
 import { readState, writeState } from '@/lib/device-storage'
+import { notify, scheduleFocusEnd } from '@/lib/notify'
 import {
   nextPhase, pauseFocus, resumeFocus, sleptThrough, startFocus, type FocusPlan, type FocusSession,
 } from '@/lib/planner/focus'
@@ -29,9 +31,15 @@ async function load(): Promise<FocusSession | null> {
   try { return JSON.parse(saved) } catch { return null }
 }
 
+const PHASE_NOTICE = {
+  focus: { id: 'focus', title: 'Back to focus', body: 'Your break is over.' },
+  break: { id: 'focus', title: 'Time for a break', body: 'Your focus round is done.' },
+}
+
 /** Keeps the timer running across pages, and pauses the music during breaks. */
 export function FocusProvider({ children }: { children: React.ReactNode }) {
   const { mutate } = useSWRConfig()
+  const enabled = usePlanner().preferences.notifications !== false
   const [session, setSession] = useState<FocusSession | null>(null)
   const [error, setError] = useState('')
   const current = useRef<FocusSession | null>(null)
@@ -89,6 +97,7 @@ export function FocusProvider({ children }: { children: React.ReactNode }) {
       const next = nextPhase(before, now)
       await commit(next)
       if (sleptThrough(before, now)) return
+      if (enabled && before.endsAt !== null && now >= before.endsAt) notify(PHASE_NOTICE[next.phase])
       if (next.phase === 'break') pauseMusic()
       else resumeMusic()
     }
@@ -96,7 +105,7 @@ export function FocusProvider({ children }: { children: React.ReactNode }) {
       if (navigator.locks) await navigator.locks.request(KEY, move)
       else await move()
     } finally { moving.current = false }
-  }, [commit, pauseMusic, resumeMusic, show])
+  }, [commit, enabled, pauseMusic, resumeMusic, show])
 
   useEffect(() => {
     const follow = (event: StorageEvent) => { if (event.key === KEY) void load().then(show) }
@@ -107,6 +116,10 @@ export function FocusProvider({ children }: { children: React.ReactNode }) {
   }, [show])
 
   const endsAt = session?.endsAt
+  const phase = session?.phase
+  useEffect(() => {
+    scheduleFocusEnd(enabled && endsAt != null && phase ? { ...PHASE_NOTICE[phase === 'focus' ? 'break' : 'focus'], at: endsAt } : null)
+  }, [enabled, endsAt, phase])
   useEffect(() => {
     if (endsAt == null) return
     const timer = setInterval(() => { if (Date.now() >= endsAt) void advance() }, 1000)

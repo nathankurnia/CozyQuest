@@ -35,7 +35,7 @@ export default function ActivitiesPage() {
         return <button key={day} className="week-note" data-today={day===today} aria-pressed={filter===day} onClick={()=>{setSelectedDate(day);setFilter(day)}}
           aria-label={formatDate(day,{weekday:'long',month:'long',day:'numeric'})+', '+items.length+' events'}>
           <strong>{formatDate(day,{weekday:'short'})} <span>{formatDate(day,{day:'numeric'})}</span></strong>
-          <span className="week-items">{items.slice(0,3).map(e=><span key={e.id}>{e.start} · {e.title}</span>)}</span>
+          <span className="week-items">{items.slice(0,3).map(e=><span key={e.id}>{e.allDay ? '' : e.start+' · '}{e.title}</span>)}</span>
           <small>{items.length ? items.length+' '+(items.length===1?'event':'events') : 'Free'}</small>
         </button>
       })}</div>

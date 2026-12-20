@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { ScheduleMenu } from './schedule-menu'
+import { SearchButton } from './search'
 import { ThemeButton } from './theme-button'
 import { Logo } from './logo'
 import { NAV_ITEMS, isNavActive } from './nav-items'
@@ -16,7 +17,10 @@ export function MobileHeader() {
         <Logo size="compact" />
         <Image src="/images/navbar-character.webp" alt="" width={30} height={72} className="pointer-events-none -mb-3 h-12 w-auto max-[359px]:hidden" />
       </div>
-      <ThemeButton />
+      <div className="flex items-center gap-2 max-[379px]:[&_.theme-actions>button]:hidden">
+        <SearchButton compact />
+        <ThemeButton />
+      </div>
     </header>
   )
 }
@@ -29,8 +33,8 @@ export function MobileNav() {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 border-t-4 border-[var(--wood-dark)] bg-sidebar bg-[url('/images/sidebar-leaves.png')] bg-cover bg-center bg-blend-multiply pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
-        {NAV_ITEMS.filter((item) => ['/', '/calendar', '/tasks', '/reminders', '/settings'].includes(item.href)).map(({ href, label, icon: Icon }) => {
+      <ul className="mx-auto grid max-w-lg grid-cols-6">
+        {NAV_ITEMS.filter((item) => ['/dashboard', '/calendar', '/tasks', '/reminders', '/music', '/settings'].includes(item.href)).map(({ href, label, icon: Icon }) => {
           if(href==='/calendar') return <ScheduleMenu key={href} mobile />
             const active = isNavActive(pathname, href)
           return (

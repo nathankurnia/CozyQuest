@@ -14,11 +14,13 @@ import {
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { firstRepeat } from '@/lib/planner/repeat'
 import type { CategoryId, Priority, PlannerTask } from '@/lib/planner/types'
 import { cn } from '@/lib/utils'
 import { CategoryField } from './category-field'
 import { FieldBlock } from './event-form-dialog'
 import { usePlanner } from './planner-provider'
+import { RepeatFields, draftRepeat, readRepeat, repeatDay } from './repeat-fields'
 
 const PRIORITY_OPTIONS: { value: Priority; label: string }[] = [
   { value: 'low', label: 'Low' },
@@ -80,6 +82,7 @@ function TaskForm({ defaultDate, task, onDone }: { defaultDate?: string; task?: 
   const [categoryId, setCategoryId] = useState<CategoryId>(task?.categoryId ?? categories[categories.length > 3 ? 3 : 0].id)
   const [priority, setPriority] = useState<Priority>(task?.priority ?? 'medium')
   const [notes, setNotes] = useState(task?.notes ?? '')
+  const [draft, setDraft] = useState(() => draftRepeat(dueDate, task?.repeat))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
 
@@ -88,11 +91,14 @@ function TaskForm({ defaultDate, task, onDone }: { defaultDate?: string; task?: 
     const next: Record<string, string> = {}
     if (!title.trim()) next.title = 'Give your task a name.'
     if (!dueDate) next.dueDate = 'Pick a due date.'
+    const { repeat, error, untilError } = readRepeat(draft, dueDate)
+    if (error) next.repeat = error
+    if (untilError) next.until = untilError
     setErrors(next)
     if (Object.keys(next).length > 0) return
 
     setSaving(true)
-    const payload = { title: title.trim(), dueDate, categoryId, priority, notes: notes.trim() || undefined }
+    const payload = { title: title.trim(), dueDate: repeat ? firstRepeat(repeat, dueDate) : dueDate, repeat, categoryId, priority, notes: notes.trim() || undefined }
     if (task) await updateTask({ ...task, ...payload })
     else await addTask(payload)
     setSaving(false)
@@ -120,7 +126,10 @@ function TaskForm({ defaultDate, task, onDone }: { defaultDate?: string; task?: 
             id="task-due"
             type="date"
             value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
+            onChange={(e) => {
+              setDueDate(e.target.value)
+              if (e.target.value) setDraft({ ...draft, ...repeatDay(e.target.value, draft.weekdays) })
+            }}
             aria-invalid={!!errors.dueDate}
             className="h-10 rounded-xl bg-background"
           />
@@ -140,6 +149,12 @@ function TaskForm({ defaultDate, task, onDone }: { defaultDate?: string; task?: 
           </Select>
         </FieldBlock>
       </div>
+
+      <RepeatFields id="task" draft={draft} date={dueDate} error={errors.repeat} untilError={errors.until} onChange={(next) => {
+        setDraft(next)
+        setErrors(({ repeat: _, until: __, ...rest }) => rest)
+      }} />
+      {draft.every !== 'none' && <p className="-mt-2 text-xs text-muted-foreground">When you complete it, the next one is added.</p>}
 
       <CategoryField id="task-category" value={categoryId} onChange={setCategoryId} />
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { RestoreBackup } from '@/components/backup/restore-backup'
 import { ArrowRight, Check, ChevronDown, LockKeyhole } from 'lucide-react'
 import { themes } from '@/components/app-shell/theme-button'
 import { WelcomeDivider } from './welcome-divider'
@@ -105,6 +106,7 @@ export function ProfileForm({ first = false }: { first?: boolean }) {
     <div className="flex flex-wrap gap-2">
       <Button disabled={busy} type="submit">{busy ? 'Saving…' : first ? <>Open my planner <ArrowRight size={17}/></> : 'Save profile'}</Button>
       {first && <Button disabled={busy} type="button" variant="ghost" onClick={skip}>Skip for now</Button>}
+      {first && <RestoreBackup variant="ghost" />}
     </div>
     {status && <p role="status" className="text-sm">{status}</p>}
     {first && <p className="welcome-private"><LockKeyhole size={13}/> Your profile stays on this device.</p>}

@@ -2,10 +2,11 @@
 
 import { useState } from 'react'
 
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Repeat, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { formatRelativeDay } from '@/lib/planner/date'
+import { describeRepeat } from '@/lib/planner/repeat'
 import type { PlannerTask } from '@/lib/planner/types'
 import { cn } from '@/lib/utils'
 import { CategoryChip, PriorityChip } from './category-chip'
@@ -43,6 +44,12 @@ export function TaskItem({ task, showDue = false }: { task: PlannerTask; showDue
             <span className={cn('text-xs font-semibold', overdue ? 'text-destructive' : 'text-muted-foreground')}>
               {overdue ? 'Overdue · ' : ''}
               {formatRelativeDay(task.dueDate, today)}
+            </span>
+          )}
+          {task.repeat && (
+            <span className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+              <Repeat className="size-3.5" aria-hidden="true" />
+              {describeRepeat(task.repeat)}
             </span>
           )}
         </div>

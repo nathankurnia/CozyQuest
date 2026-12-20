@@ -7,10 +7,14 @@ const {authorizeSpotify} = require('./spotify-auth.cjs')
 protocol.registerSchemesAsPrivileged([{scheme:'cozy',privileges:{standard:true,secure:true,supportFetchAPI:true}}])
 const origin='cozy://planner'
 const root=path.join(__dirname,'ui')
+const backupName=/^cozyquest-backup(-previous|-\d{4}-\d{2}-\d{2})?\.json$/
 const keys=new Set(['cozyquest-planner-v1','cozyquest-game-v1','cozyquest-spotify-v1'])
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   let window,db
+  // Windows shows the app's name on notifications through this id.
+  app.setAppUserModelId('com.cozyquest.planner')
+  const trusted=event=>event.senderFrame===window.webContents.mainFrame && event.senderFrame.url.startsWith(origin+'/')
   app.on('second-instance',()=>{if(window){window.restore();window.focus()}})
   app.whenReady().then(()=>{
     protocol.handle('cozy', async request=>{
@@ -39,13 +43,37 @@ else {
       if(typeof value!=='string')throw Error('Invalid value')
       db.prepare('INSERT INTO state VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(key,value)
     })
+    const backups=path.join(app.getPath('documents'),'CozyQuest')
+    const backupActions={
+      list:()=>fs.existsSync(backups)?fs.readdirSync(backups).filter(name=>backupName.test(name)):[],
+      read:file=>fs.existsSync(file)?fs.readFileSync(file,'utf8'):null,
+      // Written next to the old file first, so a crash never leaves half a backup.
+      write:(file,text)=>{
+        if(typeof text!=='string')throw Error('Invalid value')
+        fs.mkdirSync(backups,{recursive:true})
+        fs.writeFileSync(file+'.tmp',text)
+        fs.renameSync(file+'.tmp',file)
+      },
+      remove:file=>fs.rmSync(file,{force:true}),
+      open:async()=>{
+        fs.mkdirSync(backups,{recursive:true})
+        const error=await shell.openPath(backups)
+        if(error)throw Error(error)
+      }
+    }
+    for(const [action,run] of Object.entries(backupActions)) ipcMain.handle('backup:'+action,(event,name,text)=>{
+      if(!trusted(event))throw Error('Access denied')
+      if(action==='list'||action==='open')return run()
+      if(typeof name!=='string'||!backupName.test(name))throw Error('Access denied')
+      return run(path.join(backups,name),text)
+    })
     ipcMain.handle('spotify:authorize',async (event,query)=>{
       if(event.senderFrame!==window.webContents.mainFrame || !event.senderFrame.url.startsWith(origin+'/') || typeof query!=='string') throw Error('Access denied')
       const result=await authorizeSpotify(query,url=>shell.openExternal(url))
       if(result.url&&!window.isDestroyed()){if(window.isMinimized())window.restore();window.focus()}
       return result
     })
-    window=new BrowserWindow({width:1200,height:820,autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
+    window=new BrowserWindow({width:1200,height:820,autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,backgroundThrottling:false,contextIsolation:true,nodeIntegration:false}})
     window.webContents.setWindowOpenHandler(({url})=>{
       if(url.startsWith('https://open.spotify.com/')) void shell.openExternal(url)
       return {action:'deny'}

@@ -16,7 +16,7 @@ export function WeeklyOverview({ className }: { className?: string }) {
 
   const minutesPerDay = days.map((day) =>
     weekEvents
-      .filter((e) => e.date === day)
+      .filter((e) => e.date === day && !e.allDay)
       .reduce((sum, e) => sum + timeToMinutes(e.end) - timeToMinutes(e.start), 0),
   )
   const totalMinutes = minutesPerDay.reduce((a, b) => a + b, 0)

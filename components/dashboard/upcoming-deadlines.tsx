@@ -31,7 +31,7 @@ export function UpcomingDeadlines({ className }: { className?: string }) {
     .map((t) => ({ id: t.id, title: t.title, date: t.dueDate, categoryId: t.categoryId, kind: 'task' }))
   const eventItems: DeadlineItem[] = nextRepeatOnly(events, today)
     .filter((e) => e.date >= today && MILESTONE_CATEGORIES.includes(e.categoryId))
-    .map((e) => ({ id: e.id, title: e.title, date: e.date, time: e.start, categoryId: e.categoryId, kind: 'event' }))
+    .map((e) => ({ id: e.id, title: e.title, date: e.date, time: e.allDay ? undefined : e.start, categoryId: e.categoryId, kind: 'event' }))
 
   const items = [...taskItems, ...eventItems]
     .sort((a, b) => (a.date + (a.time ?? '')).localeCompare(b.date + (b.time ?? '')))

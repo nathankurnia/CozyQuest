@@ -16,21 +16,13 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { timeToMinutes } from '@/lib/planner/date'
-import { firstRepeat } from '@/lib/planner/repeat'
+import { ALL_DAY_REMINDERS, TIMED_REMINDERS } from '@/lib/planner/reminders'
+import { firstRepeat, sameRhythm } from '@/lib/planner/repeat'
 import type { CategoryId, PlannerEvent } from '@/lib/planner/types'
 import { cn } from '@/lib/utils'
 import { CategoryField } from './category-field'
 import { usePlanner } from './planner-provider'
 import { RepeatFields, draftRepeat, readRepeat, repeatDay } from './repeat-fields'
-
-const REMINDER_OPTIONS = [
-  { value: 'none', label: 'No reminder' },
-  { value: '5', label: '5 minutes before' },
-  { value: '15', label: '15 minutes before' },
-  { value: '30', label: '30 minutes before' },
-  { value: '60', label: '1 hour before' },
-  { value: '1440', label: '1 day before' },
-]
 
 export function AddEventButton({
   defaultDate,
@@ -85,8 +77,9 @@ function EventForm({ defaultDate, event: shown, onDone }: { defaultDate?: string
   const [event] = useState(() => shown && savedEvent(shown))
   const [title, setTitle] = useState(event?.title ?? '')
   const [date, setDate] = useState(event?.date ?? defaultDate ?? selectedDate)
-  const [start, setStart] = useState(event?.start ?? '09:00')
-  const [end, setEnd] = useState(event?.end ?? '10:00')
+  const [allDay, setAllDay] = useState(!!event?.allDay)
+  const [start, setStart] = useState(event && !event.allDay ? event.start : '09:00')
+  const [end, setEnd] = useState(event && !event.allDay ? event.end : '10:00')
   const [categoryId, setCategoryId] = useState<CategoryId>(event?.categoryId ?? categories[0].id)
   const [location, setLocation] = useState(event?.location ?? '')
   const [notes, setNotes] = useState(event?.notes ?? '')
@@ -100,7 +93,8 @@ function EventForm({ defaultDate, event: shown, onDone }: { defaultDate?: string
     const next: Record<string, string> = {}
     if (!title.trim()) next.title = 'Give your event a name.'
     if (!date) next.date = 'Pick a date.'
-    if (start && end && timeToMinutes(end) <= timeToMinutes(start)) next.end = 'End time must be after the start time.'
+    if (!allDay && (!start || !end)) next.end = 'Pick a start and end time.'
+    else if (!allDay && timeToMinutes(end) <= timeToMinutes(start)) next.end = 'End time must be after the start time.'
     const { repeat, error, untilError } = readRepeat(draft, date)
     if (error) next.repeat = error
     if (untilError) next.until = untilError
@@ -110,13 +104,13 @@ function EventForm({ defaultDate, event: shown, onDone }: { defaultDate?: string
     setSaving(true)
     // Deleted dates stay deleted unless the rhythm itself changes.
     const old = event?.repeat
-    const sameDates = repeat && old && old.every === repeat.every && old.day === repeat.day && (repeat.every === 'month' || old.month === repeat.month)
     const payload = {
       title: title.trim(),
       date: repeat ? firstRepeat(repeat, date) : date,
-      repeat: repeat && { ...repeat, skip: sameDates ? old.skip : undefined },
-      start,
-      end,
+      repeat: repeat && { ...repeat, skip: old && sameRhythm(old, repeat) ? old.skip : undefined },
+      start: allDay ? '00:00' : start,
+      end: allDay ? '23:59' : end,
+      allDay: allDay || undefined,
       categoryId,
       location: location.trim() || undefined,
       notes: notes.trim() || undefined,
@@ -127,6 +121,8 @@ function EventForm({ defaultDate, event: shown, onDone }: { defaultDate?: string
     setSaving(false)
     onDone()
   }
+
+  const reminderOptions = allDay ? ALL_DAY_REMINDERS : TIMED_REMINDERS
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
@@ -143,7 +139,7 @@ function EventForm({ defaultDate, event: shown, onDone }: { defaultDate?: string
         />
       </FieldBlock>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className={cn('grid grid-cols-1 gap-4', !allDay && 'sm:grid-cols-3')}>
         <FieldBlock id="event-date" label={draft.every === 'none' ? 'Date' : 'From'} error={errors.date}>
           <Input
             id="event-date"
@@ -151,13 +147,13 @@ function EventForm({ defaultDate, event: shown, onDone }: { defaultDate?: string
             value={date}
             onChange={(e) => {
               setDate(e.target.value)
-              if (e.target.value) setDraft({ ...draft, ...repeatDay(e.target.value) })
+              if (e.target.value) setDraft({ ...draft, ...repeatDay(e.target.value, draft.weekdays) })
             }}
             aria-invalid={!!errors.date}
             className="h-10 rounded-xl bg-background"
           />
         </FieldBlock>
-        <FieldBlock id="event-start" label="Starts">
+        {!allDay && <FieldBlock id="event-start" label="Starts">
           <Input
             id="event-start"
             type="time"
@@ -165,8 +161,8 @@ function EventForm({ defaultDate, event: shown, onDone }: { defaultDate?: string
             onChange={(e) => setStart(e.target.value)}
             className="h-10 rounded-xl bg-background"
           />
-        </FieldBlock>
-        <FieldBlock id="event-end" label="Ends" error={errors.end}>
+        </FieldBlock>}
+        {!allDay && <FieldBlock id="event-end" label="Ends" error={errors.end}>
           <Input
             id="event-end"
             type="time"
@@ -176,10 +172,19 @@ function EventForm({ defaultDate, event: shown, onDone }: { defaultDate?: string
             aria-describedby={errors.end ? 'event-end-error' : undefined}
             className="h-10 rounded-xl bg-background"
           />
-        </FieldBlock>
+        </FieldBlock>}
       </div>
 
-      <RepeatFields draft={draft} date={date} error={errors.repeat} untilError={errors.until} onChange={(next) => {
+      <label className="flex w-fit items-center gap-2.5 font-bold">
+        <input type="checkbox" className="size-5 accent-primary" checked={allDay} onChange={(e) => {
+          const reminders = e.target.checked ? ALL_DAY_REMINDERS : TIMED_REMINDERS
+          setAllDay(e.target.checked)
+          if (!reminders.some(({ value }) => value === reminder)) setReminder('none')
+        }} />
+        All day
+      </label>
+
+      <RepeatFields id="event" draft={draft} date={date} error={errors.repeat} untilError={errors.until} onChange={(next) => {
         setDraft(next)
         setErrors(({ repeat: _, until: __, ...rest }) => rest)
       }} />
@@ -187,12 +192,12 @@ function EventForm({ defaultDate, event: shown, onDone }: { defaultDate?: string
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <CategoryField id="event-category" value={categoryId} onChange={setCategoryId} />
         <FieldBlock id="event-reminder" label="Reminder">
-          <Select items={REMINDER_OPTIONS} value={reminder} onValueChange={(v) => v && setReminder(v as string)}>
+          <Select items={reminderOptions} value={reminder} onValueChange={(v) => v && setReminder(v as string)}>
             <SelectTrigger id="event-reminder" className="w-full rounded-xl bg-background data-[size=default]:h-10">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {REMINDER_OPTIONS.map((item) => (
+              {reminderOptions.map((item) => (
                 <SelectItem key={item.value} value={item.value}>
                   {item.label}
                 </SelectItem>

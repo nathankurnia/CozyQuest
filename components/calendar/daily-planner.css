@@ -75,6 +75,10 @@
 .planner-sheet .week-grid-head button:hover {box-shadow:inset 0 0 0 2px var(--primary)}
 .planner-sheet .week-grid-head [data-today=true] {background:var(--primary);color:var(--primary-foreground)}
 .planner-sheet .week-grid-body {flex:1;min-height:384px}
+.week-all-day {flex:none;display:grid;grid-template-columns:clamp(32px,6%,64px) repeat(7,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.week-all-day>span {display:grid;place-items:center;text-align:center;font-size:clamp(9px,1vw,12px);line-height:1.1;background:var(--wash)}
+.week-all-day>div {display:grid;align-content:start;gap:2px;padding:2px;min-width:0;border-left:1px solid var(--rule)}
+.week-all-day button {min-height:22px;padding:2px 5px;border-radius:5px;text-align:left;font-size:.7rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .planner-sheet .week-times {grid-auto-rows:1fr;background:var(--wash)}
 .planner-sheet .week-times span {border-bottom:1px solid var(--rule);display:grid;place-items:center;line-height:1}
 .planner-sheet .week-column {border-color:var(--rule);background:linear-gradient(to top,var(--rule) 1px,transparent 1px) 0 0/100% calc(100% / 24)}

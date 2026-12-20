@@ -28,7 +28,7 @@ function HourCell({hour, events}: {hour: number; events: PlannerEvent[]}) {
 
 export function HourTable() {
   const {events, selectedDate} = usePlanner()
-  const forDate = (date: string) => events.filter(e => e.date === date)
+  const forDate = (date: string) => events.filter(e => e.date === date && !e.allDay)
   return <div className="hour-sheet">
     <div className="hour-key"><span><i />Free</span><span><i />Scheduled</span></div>
       <table className="hour-table day-hours"><caption className="sr-only">Daily availability in one-hour columns</caption>

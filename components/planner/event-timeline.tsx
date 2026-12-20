@@ -1,30 +1,29 @@
 'use client'
 
-import { useState } from 'react'
 import { Bell, MapPin, Repeat, Timer } from 'lucide-react'
 import { useStartFocus } from '@/components/focus/focus-card'
 import { Button } from '@/components/ui/button'
 import { TONE_STYLES } from '@/lib/planner/categories'
 import { formatDuration, formatTime, timeToMinutes } from '@/lib/planner/date'
+import { describeLead } from '@/lib/planner/reminders'
 import { describeRepeat } from '@/lib/planner/repeat'
 import type { PlannerEvent } from '@/lib/planner/types'
 import { cn } from '@/lib/utils'
 import { CategoryChip } from './category-chip'
 import { DeleteEventButton } from './delete-event-button'
+import { EditEventButton } from './edit-event-button'
 import { usePlanner } from './planner-provider'
+import { useNow } from './use-now'
 
 export function EventTimeline({ events, isToday }: { events: PlannerEvent[]; isToday: boolean }) {
-  const [nowMinutes] = useState(() => {
-    const now = new Date()
-    return now.getHours() * 60 + now.getMinutes()
-  })
+  const { minutes: nowMinutes } = useNow()
 
   return (
     <ol className="flex flex-col gap-3">
       {events.map((event) => {
         const start = timeToMinutes(event.start)
         const end = timeToMinutes(event.end)
-        const status = !isToday ? 'upcoming' : nowMinutes >= end ? 'past' : nowMinutes >= start ? 'now' : 'upcoming'
+        const status = !isToday || event.allDay ? 'upcoming' : nowMinutes >= end ? 'past' : nowMinutes >= start ? 'now' : 'upcoming'
         return <EventRow key={event.id} event={event} status={status} canFocus={isToday && status !== 'past'} />
       })}
     </ol>
@@ -40,8 +39,8 @@ function EventRow({ event, status, canFocus }: { event: PlannerEvent; status: 'p
   return (
     <li className={cn('group flex gap-3 sm:gap-4', status === 'past' && 'event-past')}>
       <div className="w-16 shrink-0 pt-3 text-right sm:w-20">
-        <p className="text-sm font-extrabold tabular-nums text-foreground">{formatTime(event.start)}</p>
-        <p className="text-xs font-semibold text-muted-foreground">{formatDuration(duration)}</p>
+        <p className="text-sm font-extrabold tabular-nums text-foreground">{event.allDay ? 'All day' : formatTime(event.start)}</p>
+        {!event.allDay && <p className="text-xs font-semibold text-muted-foreground">{formatDuration(duration)}</p>}
       </div>
       <div
         className={cn(
@@ -60,9 +59,11 @@ function EventRow({ event, status, canFocus }: { event: PlannerEvent; status: 'p
             )}
             {status === 'past' && <span className="text-xs font-semibold text-muted-foreground">Ended</span>}
           </div>
-          <p className="mt-0.5 text-sm text-muted-foreground tabular-nums">
-            {formatTime(event.start)} – {formatTime(event.end)}
-          </p>
+          {!event.allDay && (
+            <p className="mt-0.5 text-sm text-muted-foreground tabular-nums">
+              {formatTime(event.start)} – {formatTime(event.end)}
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <CategoryChip categoryId={event.categoryId} />
             {event.repeat && (
@@ -81,7 +82,7 @@ function EventRow({ event, status, canFocus }: { event: PlannerEvent; status: 'p
               <span className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                 <Bell className="size-3.5" aria-hidden="true" />
                 <span className="sr-only">Reminder</span>
-                {event.reminderMinutes >= 60 ? `${event.reminderMinutes / 60}h` : `${event.reminderMinutes}m`} before
+                {describeLead(event)}
               </span>
             )}
           </div>
@@ -92,6 +93,7 @@ function EventRow({ event, status, canFocus }: { event: PlannerEvent; status: 'p
             <Timer aria-hidden="true" />
           </Button>
         )}
+        <EditEventButton event={event} />
         <DeleteEventButton event={event} />
       </div>
     </li>

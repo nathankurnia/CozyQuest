@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { MobileHeader, MobileNav } from '@/components/app-shell/mobile-nav'
+import { Search } from '@/components/app-shell/search'
 import { Sidebar } from '@/components/app-shell/sidebar'
 import { GameProvider } from '@/components/game/game-provider'
 
@@ -15,5 +16,6 @@ export function PlannerShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto w-full max-w-7xl px-4 pt-5 sm:px-6 lg:px-8 lg:pt-8">{children}</div>
         </main>
         <MobileNav />
+        <Search />
       </GameProvider>)
 }

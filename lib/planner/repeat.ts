@@ -1,5 +1,5 @@
-import { formatDate, parseISODate } from './date'
-import type { PlannerEvent, Repeat } from './types'
+import { addDays, formatDate, parseISODate, toISODate } from './date'
+import type { PlannerEvent, PlannerTask, Repeat } from './types'
 
 /** The calendar keeps every year from here on, up to two years ahead. */
 export const FIRST_YEAR = 2025
@@ -19,6 +19,13 @@ export function repeatDates(repeat: Repeat, start: string, from: string, to: str
   const last = repeat.until && repeat.until < to ? repeat.until : to
   const dates: string[] = []
   const begin = parseISODate(first)
+  if (repeat.every === 'week') {
+    for (const day = begin; ; day.setDate(day.getDate() + 1)) {
+      const date = toISODate(day)
+      if (date > last) return dates
+      if (repeat.weekdays?.includes(day.getDay() || 7) && !repeat.skip?.includes(date)) dates.push(date)
+    }
+  }
   for (let year = begin.getFullYear(); year <= Number(last.slice(0, 4)); year++) {
     const months = repeat.every === 'year' ? [repeat.month] : Array.from({ length: 12 }, (_, i) => i + 1)
     for (const month of months) {
@@ -51,6 +58,35 @@ export function nextRepeatOnly(events: PlannerEvent[], today: string): PlannerEv
   })
 }
 
-export const describeRepeat = (repeat: Repeat) => repeat.every === 'month'
-  ? `Every month on day ${repeat.day}`
+/** Whether both fall on the same dates, apart from their end and deleted dates. */
+export const sameRhythm = (a: Repeat, b: Repeat) => a.every === b.every && (a.every === 'week'
+  ? String(a.weekdays) === String(b.weekdays)
+  : a.day === b.day && (a.every === 'month' || a.month === b.month))
+
+/** The next due date after this one. Dates missed in the meantime are skipped. */
+export function nextTaskDate(repeat: Repeat, dueDate: string, today: string): string | undefined {
+  const from = dueDate < today ? today : addDays(dueDate, 1)
+  return repeatDates(repeat, from, from, `${Number(from.slice(0, 4)) + 1}-12-31`)[0]
+}
+
+/** Checks or unchecks a task. A repeating one adds its next date, and takes it back when unchecked. */
+export function toggleTask(tasks: PlannerTask[], id: string, today: string, newId: string): PlannerTask[] {
+  const task = tasks.find((t) => t.id === id)
+  if (!task) return tasks
+  const replace = (next: PlannerTask) => tasks.map((t) => (t.id === id ? next : t))
+  if (task.completed) {
+    return replace({ ...task, completed: false, nextId: undefined }).filter((t) => t.id !== task.nextId || t.completed)
+  }
+  const dueDate = task.repeat && nextTaskDate(task.repeat, task.dueDate, today)
+  return dueDate
+    ? [...replace({ ...task, completed: true, nextId: newId }), { ...task, id: newId, dueDate }]
+    : replace({ ...task, completed: true })
+}
+
+/** January 1, 2024 was a Monday. */
+export const weekdayName = (day: number, weekday: 'short' | 'long' = 'short') => formatDate(`2024-01-0${day}`, { weekday })
+
+export const describeRepeat = (repeat: Repeat) => repeat.every === 'week'
+  ? repeat.weekdays?.length === 7 ? 'Every day' : `Every week on ${(repeat.weekdays ?? []).map((day) => weekdayName(day)).join(', ')}`
+  : repeat.every === 'month' ? `Every month on day ${repeat.day}`
   : `Every year on ${formatDate(`2024-${String(repeat.month).padStart(2, '0')}-${String(repeat.day).padStart(2, '0')}`, { month: 'long', day: 'numeric' })}`

@@ -21,12 +21,16 @@ export function DailyPlanner() {
   const { selectedDate, setSelectedDate, events, tasks, toggleTask, preferences, updateDay } = usePlanner()
   const entry = preferences.days?.[selectedDate] ?? {}
   const checked = entry.checked ?? []
-  const dayEvents = events.filter(e=>e.date===selectedDate)
+  const onDay = events.filter(e=>e.date===selectedDate)
+  const allDay = onDay.filter(e=>e.allDay)
+  const dayEvents = onDay.filter(e=>!e.allDay)
   const dayTasks = tasks.filter(t=>t.dueDate===selectedDate)
   const [all,setAll] = useState(false)
   const [editing,setEditing] = useState<PlannerEvent>()
   const starts = (e:PlannerEvent)=>timeToMinutes(e.start)
   const ends = (e:PlannerEvent)=>timeToMinutes(e.end)
+  const row = (label:string, items:PlannerEvent[]) => <tr key={label}><th scope="row">{label}</th><td>{items.map(e=><label key={e.id}><input type="checkbox" aria-label={'Mark '+e.title+' complete'} checked={checked.includes(e.id)} onChange={()=>updateDay(selectedDate,{checked:checked.includes(e.id)?checked.filter(id=>id!==e.id):[...checked,e.id]})}/></label>)}</td>
+    <td>{items.map(e=><button key={e.id} title={(e.allDay?'All day':e.start+'–'+e.end)+' '+e.title} data-done={checked.includes(e.id)} onClick={()=>setEditing(e)}>{e.title}</button>)}</td></tr>
   return <article className="daily-page">
     <header className="daily-top"><div className="daily-date">
       <label>Date <input aria-label="Planner date" type="date" value={selectedDate} onChange={e=>{if(e.target.value)setSelectedDate(e.target.value)}}/></label>
@@ -34,11 +38,10 @@ export function DailyPlanner() {
       <div className="daily-weather" aria-label="Weather">{conditions.map(({label,Icon})=><button key={label} title={label} aria-label={label} aria-pressed={entry.weather===label} onClick={()=>updateDay(selectedDate,{weather:entry.weather===label?'':label})}><Icon size={23}/></button>)}</div>
     </div></header>
     <div className="daily-columns"><section><table className="daily-agenda"><thead><tr><th>Time</th><th aria-label="Completed"><Check size={17}/></th><th>Activity</th></tr></thead>
-      <tbody>{hours.map(h=>{
+      <tbody>{allDay.length>0 && row('All day',allDay)}{hours.map(h=>{
         const hits=dayEvents.filter(e=>starts(e)<(h+1)*60 && ends(e)>h*60)
         if (!all && (h<4 || h>22) && !hits.length) return null
-        return <tr key={h}><th scope="row">{clock(h)}</th><td>{hits.map(e=><label key={e.id}><input type="checkbox" aria-label={'Mark '+e.title+' complete'} checked={checked.includes(e.id)} onChange={()=>updateDay(selectedDate,{checked:checked.includes(e.id)?checked.filter(id=>id!==e.id):[...checked,e.id]})}/></label>)}</td>
-          <td>{hits.map(e=><button key={e.id} title={e.start+'–'+e.end+' '+e.title} data-done={checked.includes(e.id)} onClick={()=>setEditing(e)}>{e.title}</button>)}</td></tr>
+        return row(clock(h),hits)
       })}</tbody></table>
       <button className="daily-hours" aria-pressed={all} onClick={()=>setAll(!all)}>{all?'Show daytime hours':'Show all 24 hours'}</button>
     </section><aside>
