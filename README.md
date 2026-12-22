@@ -34,6 +34,27 @@ Every change is saved in the app and then copied to `cozyquest-backup.json` on t
 
 Restore a backup in Settings, or on the welcome screen of a new installation.
 
+## Gmail
+
+The **Mail** page and the dashboard show your Gmail inbox, unread mail and the messages Gmail marks as important. CozyQuest asks only for permission to read mail: it cannot send, change or delete anything. Messages open without scripts, and images from the internet stay hidden until you choose **Show images**, so senders cannot track when you read them. Mail is not stored in backups.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and enable the **Gmail API**.
+2. Under **Google Auth Platform**, set up the consent screen for **External** users, add the scope `https://www.googleapis.com/auth/gmail.readonly`, and add each Gmail address that may sign in under **Audience → Test users**. Without Google's verification, only test users (up to 100) can connect.
+3. For the web app, create an OAuth client of type **Web application** with these **Authorized JavaScript origins**: `http://127.0.0.1:3000`, `http://localhost:3000`, and your own domain if you host it. Add its Client ID to `.env.local` and restart `npm run dev`:
+
+   ```sh
+   NEXT_PUBLIC_GOOGLE_CLIENT_ID=your_web_client_id
+   ```
+
+4. For the Windows app, also create an OAuth client of type **Desktop app**, add both values to `.env.local`, and run `npm run native:windows`. Google does not treat a desktop client's secret as confidential; it stays in the app's main process.
+
+   ```sh
+   GOOGLE_DESKTOP_CLIENT_ID=your_desktop_client_id
+   GOOGLE_DESKTOP_CLIENT_SECRET=your_desktop_client_secret
+   ```
+
+In the browser, Google's sign-in lasts an hour; after that, select **Reconnect Gmail**. The Windows app renews it by itself, but while the Google app is in testing, Google ends that sign-in after 7 days. The iOS app cannot connect Gmail yet.
+
 ## Spotify player
 
 Shows the current song with previous, play/pause and next. It controls Spotify on whichever device is already playing; it does not play audio itself. The player also has seek, shuffle, repeat and likes, with volume, devices and the queue under **Controls**. **Your songs** opens the Music page, where you can play your Liked Songs and playlists, search, see your recent and top music, and create a private focus playlist. Spotify may not share the songs of some playlists made by others.

@@ -4,11 +4,12 @@ const path = require('node:path')
 const fs = require('node:fs')
 const {pathToFileURL} = require('node:url')
 const {authorizeSpotify} = require('./spotify-auth.cjs')
+const {loadGoogle,authorizeGoogle,refreshGoogle} = require('./google-auth.cjs')
 protocol.registerSchemesAsPrivileged([{scheme:'cozy',privileges:{standard:true,secure:true,supportFetchAPI:true}}])
 const origin='cozy://planner'
 const root=path.join(__dirname,'ui')
 const backupName=/^cozyquest-backup(-previous|-\d{4}-\d{2}-\d{2})?\.json$/
-const keys=new Set(['cozyquest-planner-v1','cozyquest-game-v1','cozyquest-spotify-v1'])
+const keys=new Set(['cozyquest-planner-v1','cozyquest-game-v1','cozyquest-spotify-v1','cozyquest-gmail-v1'])
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   let window,db
@@ -67,6 +68,18 @@ else {
       if(typeof name!=='string'||!backupName.test(name))throw Error('Access denied')
       return run(path.join(backups,name),text)
     })
+    const google=loadGoogle(__dirname)
+    ipcMain.handle('gmail:available',event=>{if(!trusted(event))throw Error('Access denied');return !!google})
+    ipcMain.handle('gmail:authorize',async (event,hint)=>{
+      if(!trusted(event)||!google||typeof hint!=='string')throw Error('Access denied')
+      const result=await authorizeGoogle(google,hint,url=>shell.openExternal(url))
+      if(!window.isDestroyed()){if(window.isMinimized())window.restore();window.focus()}
+      return result
+    })
+    ipcMain.handle('gmail:refresh',(event,token)=>{
+      if(!trusted(event)||!google||typeof token!=='string')throw Error('Access denied')
+      return refreshGoogle(google,token)
+    })
     ipcMain.handle('spotify:authorize',async (event,query)=>{
       if(event.senderFrame!==window.webContents.mainFrame || !event.senderFrame.url.startsWith(origin+'/') || typeof query!=='string') throw Error('Access denied')
       const result=await authorizeSpotify(query,url=>shell.openExternal(url))
@@ -75,7 +88,8 @@ else {
     })
     window=new BrowserWindow({width:1200,height:820,autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,backgroundThrottling:false,contextIsolation:true,nodeIntegration:false}})
     window.webContents.setWindowOpenHandler(({url})=>{
-      if(url.startsWith('https://open.spotify.com/')) void shell.openExternal(url)
+      // Spotify, Gmail and links inside messages open in the user's browser or mail app.
+      if(/^(https:|mailto:)/i.test(url)) void shell.openExternal(url)
       return {action:'deny'}
     })
     window.webContents.on('will-navigate',(event,url)=>{if(!url.startsWith(origin+'/'))event.preventDefault()})

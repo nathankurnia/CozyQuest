@@ -13,4 +13,9 @@ contextBridge.exposeInMainWorld('cozyBackup',{
   remove:name=>ipcRenderer.invoke('backup:remove',name),
   open:()=>ipcRenderer.invoke('backup:open')
 })
+contextBridge.exposeInMainWorld('cozyGmail',{
+  available:()=>ipcRenderer.invoke('gmail:available'),
+  authorize:hint=>ipcRenderer.invoke('gmail:authorize',hint),
+  refresh:token=>ipcRenderer.invoke('gmail:refresh',token)
+})
 contextBridge.exposeInMainWorld('cozyAdmin',{ verify:({password})=>ipcRenderer.invoke('admin:verify',password) })

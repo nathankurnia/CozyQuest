@@ -6,6 +6,7 @@ import { TodaysSchedule } from '@/components/dashboard/todays-schedule'
 import { UpcomingDeadlines } from '@/components/dashboard/upcoming-deadlines'
 import { WeekCalendar } from '@/components/dashboard/week-calendar'
 import { WeeklyOverview } from '@/components/dashboard/weekly-overview'
+import { ImportantMail } from '@/components/mail/mail-box'
 import { FocusCard } from '@/components/focus/focus-card'
 import { SpotifyPlayer } from '@/components/spotify/spotify-player'
 
@@ -23,6 +24,7 @@ export default function DashboardPage() {
         </div>
         <div className="contents lg:col-span-5 lg:grid lg:gap-3.5">
           <WeekCalendar className="order-first" />
+          <ImportantMail />
           <FocusCard />
           <WeeklyOverview />
           <UpcomingDeadlines />

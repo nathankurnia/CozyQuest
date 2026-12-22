@@ -1,4 +1,4 @@
-import { Bell, CalendarDays, List, House, ListChecks, Music, Settings, UserRound, DoorOpen, ShoppingBag, Trophy, type LucideIcon } from 'lucide-react'
+import { Bell, CalendarDays, Mail, List, House, ListChecks, Music, Settings, UserRound, DoorOpen, ShoppingBag, Trophy, type LucideIcon } from 'lucide-react'
 
 import gamePages from '@/lib/game-pages.json'
 
@@ -14,6 +14,7 @@ export const allItems: NavItem[] = [
   { href: '/activities', label: 'Activities', icon: List },
   { href: '/tasks', label: 'Tasks', icon: ListChecks },
   { href: '/reminders', label: 'Reminders', icon: Bell },
+  { href: '/mail', label: 'Mail', icon: Mail },
   { href: '/music', label: 'Music', icon: Music },
   { href: '/room', label: 'My Room', icon: DoorOpen },
   { href: '/character', label: 'Character', icon: UserRound },
