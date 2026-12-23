@@ -38,7 +38,8 @@ function EventRow({ event, status, canFocus }: { event: PlannerEvent; status: 'p
 
   return (
     <li className={cn('group flex gap-3 sm:gap-4', status === 'past' && 'event-past')}>
-      <div className="w-16 shrink-0 pt-3 text-right sm:w-20">
+      {/* On phones the card shows the time itself, so it gets the full width. */}
+      <div className="hidden w-20 shrink-0 pt-3 text-right sm:block">
         <p className="text-sm font-extrabold tabular-nums text-foreground">{event.allDay ? 'All day' : formatTime(event.start)}</p>
         {!event.allDay && <p className="text-xs font-semibold text-muted-foreground">{formatDuration(duration)}</p>}
       </div>
@@ -59,11 +60,12 @@ function EventRow({ event, status, canFocus }: { event: PlannerEvent; status: 'p
             )}
             {status === 'past' && <span className="text-xs font-semibold text-muted-foreground">Ended</span>}
           </div>
-          {!event.allDay && (
-            <p className="mt-0.5 text-sm text-muted-foreground tabular-nums">
-              {formatTime(event.start)} – {formatTime(event.end)}
-            </p>
-          )}
+          <p className={cn('mt-0.5 text-sm text-muted-foreground tabular-nums', event.allDay && 'sm:hidden')}>
+            {event.allDay ? 'All day' : <>
+              <span className="whitespace-nowrap">{formatTime(event.start)} – {formatTime(event.end)}</span>
+              <span className="whitespace-nowrap sm:hidden"> · {formatDuration(duration)}</span>
+            </>}
+          </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <CategoryChip categoryId={event.categoryId} />
             {event.repeat && (

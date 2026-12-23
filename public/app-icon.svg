@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- CozyQuest app icon: the logo's leaf (lucide "leaf") on the planner's forest green.
+       Square and full-bleed: iOS and Android round the corners themselves. -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#4a6b54"/>
+      <stop offset="1" stop-color="#2f4a35"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <g transform="translate(512 512) scale(25) translate(-11.5 -11.7)" fill="none" stroke="#fbf1dc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20" fill="#fbf1dc" fill-opacity=".16"/>
+    <path d="M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13"/>
+  </g>
+</svg>

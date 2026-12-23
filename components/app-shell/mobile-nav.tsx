@@ -33,8 +33,8 @@ export function MobileNav() {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 border-t-4 border-[var(--wood-dark)] bg-sidebar bg-[url('/images/sidebar-leaves.png')] bg-cover bg-center bg-blend-multiply pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-6">
-        {NAV_ITEMS.filter((item) => ['/dashboard', '/calendar', '/tasks', '/reminders', '/music', '/settings'].includes(item.href)).map(({ href, label, icon: Icon }) => {
+      <ul className="mx-auto grid max-w-lg grid-cols-7">
+        {NAV_ITEMS.filter((item) => ['/dashboard', '/calendar', '/tasks', '/reminders', '/mail', '/music', '/settings'].includes(item.href)).map(({ href, label, icon: Icon }) => {
           if(href==='/calendar') return <ScheduleMenu key={href} mobile />
             const active = isNavActive(pathname, href)
           return (
@@ -49,13 +49,14 @@ export function MobileNav() {
               >
                 <span
                   className={cn(
-                    'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
+                    'flex h-7 w-11 max-w-full items-center justify-center rounded-full transition-colors',
                     active && 'bg-sidebar-primary text-sidebar-primary-foreground',
                   )}
                 >
                   <Icon className="size-[18px]" aria-hidden="true" />
                 </span>
-                {label}
+                {/* Seven items share a phone's width: the dashboard gets the shorter name its icon shows. */}
+                {href === '/dashboard' ? 'Home' : label}
               </Link>
             </li>
           )

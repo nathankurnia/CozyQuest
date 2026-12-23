@@ -15,12 +15,13 @@ export const metadata: Metadata = {
     'A calm, nature-inspired planner for students and working professionals. Schedule classes, shifts, meetings, and tasks in one peaceful place.',
   icons: {
     icon: [
-      { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/app-icon.svg', type: 'image/svg+xml' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
     ],
     apple: '/apple-icon.png',
   },
+  // Added to the iPhone home screen from Safari, it opens full screen like an app.
+  appleWebApp: { capable: true, title: 'CozyQuest', statusBarStyle: 'default' },
 }
 
 export const viewport: Viewport = {
