@@ -8,7 +8,7 @@ import { BackupSettings } from '@/components/backup/backup-settings'
 import { useGame } from '@/components/game/game-provider'
 import { PlannerCard } from '@/components/planner/planner-card'
 import { usePlanner } from '@/components/planner/planner-provider'
-import { GmailSettings } from '@/components/mail/mail-box'
+import { MailSettings } from '@/components/mail/mail-box'
 import { NotificationSettings } from '@/components/reminders/notification-settings'
 import { Button } from '@/components/ui/button'
 import { ProfileForm } from '@/components/planner/profile-form'
@@ -164,7 +164,7 @@ export function SettingsPanel() {
       </PlannerCard>
 
       <SpotifySettings />
-      <GmailSettings />
+      <MailSettings />
       </div>
 
       <PlannerCard

@@ -314,6 +314,10 @@ async function startPlayback(body?: object): Promise<SpotifyState> {
 
 export const seekSpotify = (ms: number) => change(`/me/player/seek?position_ms=${Math.round(ms)}`, 'PUT')
 export const setSpotifyVolume = (percent: number) => change(`/me/player/volume?volume_percent=${Math.round(percent)}`, 'PUT')
+/** For use during a drag: changes the volume without reading the player again. */
+export async function previewSpotifyVolume(percent: number) {
+  if (!await request(`/me/player/volume?volume_percent=${Math.round(percent)}`, 'PUT')) throw signedOut()
+}
 export const setSpotifyShuffle = (on: boolean) => change(`/me/player/shuffle?state=${on}`, 'PUT')
 export const setSpotifyRepeat = (mode: SpotifyRepeat) => change(`/me/player/repeat?state=${mode}`, 'PUT')
 export const moveSpotify = (deviceId: string) => change('/me/player', 'PUT', { device_ids: [deviceId] })

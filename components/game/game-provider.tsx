@@ -2,6 +2,7 @@
 import {createContext,useContext,useCallback,useEffect,useState,type ReactNode} from 'react'
 import {defaultGame,FURNITURE,TIERS,levelFromXp,canPlace,type GameData,type Appearance,type PlacedFurniture,type ThemeId} from '@/lib/game/types'
 import {usePlanner} from '@/components/planner/planner-provider'
+import {focusReward} from '@/lib/planner/focus'
 import {readState,writeState} from '@/lib/device-storage'
 const KEY='cozyquest-game-v1'
 type GameContext = {
@@ -15,7 +16,7 @@ function addTransaction(current:GameData,kind:'earn'|'spend',amount:number,label
   return {...current,coins:current.coins+(kind==='earn'?amount:-amount),ledger:[{id:crypto.randomUUID(),kind,amount,label,date:new Date().toISOString()},...current.ledger].slice(0,100)}
 }
 export function GameProvider({children}:{children:ReactNode}) {
-  const {tasks,isLoading}=usePlanner()
+  const {tasks,isLoading,preferences:{focusLog}}=usePlanner()
   const [game,setGame]=useState<GameData>(defaultGame)
   const [ready,setReady]=useState(false)
   useEffect(()=>{
@@ -43,6 +44,20 @@ export function GameProvider({children}:{children:ReactNode}) {
       return next
     })
   },[tasks,ready,isLoading,game.rewardedTaskIds,game.enabled])
+  useEffect(()=>{
+    if(!ready||isLoading||!game.enabled||!focusLog)return
+    const isNew=(g:GameData)=>focusLog.filter(e=>focusReward(e.minutes)>0&&!g.rewardedFocusIds?.includes(e.id))
+    if(!isNew(game).length)return
+    setGame(current=>{
+      let next=current
+      for(const entry of isNew(current)){
+        const reward=focusReward(entry.minutes)
+        next=addTransaction(next,'earn',reward,`Focused ${entry.minutes} min: ${entry.label}`)
+        next={...next,xp:next.xp+Math.round(reward/2)}
+      }
+      return {...next,rewardedFocusIds:focusLog.filter(e=>focusReward(e.minutes)>0).map(e=>e.id)}
+    })
+  },[focusLog,ready,isLoading,game])
   const appearance=useCallback((patch:Partial<Appearance>)=>setGame(g=>({...g,appearance:{...g.appearance,...patch}})),[])
   const changeTheme=useCallback((theme:ThemeId)=>setGame(g=>({...g,theme})),[])
   const buy=useCallback((id:string)=>{

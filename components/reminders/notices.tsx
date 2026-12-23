@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BellRing, FolderSync, X } from 'lucide-react'
 import { useBackup } from '@/components/backup/backup-provider'
+import { useFocus } from '@/components/focus/focus-provider'
 import { usePlanner } from '@/components/planner/planner-provider'
 import { Button } from '@/components/ui/button'
 import { IOS_REMINDERS, NOTICE_EVENT, NOTIFY_ALLOWED_EVENT, notify, scheduleReminders, type Notice } from '@/lib/notify'
@@ -25,11 +26,15 @@ function toNotice(event: PlannerEvent, at: number): Notice {
 export function ReminderWatcher() {
   const { events, preferences } = usePlanner()
   const enabled = preferences.notifications !== false
-  const latest = useRef({ events, enabled })
-  useEffect(() => { latest.current = { events, enabled } }, [events, enabled])
+  const { focusing } = useFocus()
+  // Held reminders are found by the first check after the round.
+  const held = focusing && !!preferences.focusMode?.quiet
+  const latest = useRef({ events, enabled, held })
+  useEffect(() => { latest.current = { events, enabled, held } }, [events, enabled, held])
 
   useEffect(() => {
     const check = () => {
+      if (latest.current.held) return
       const now = Date.now()
       // Shared by all tabs, so each reminder is shown only once.
       const last = Number(window.localStorage.getItem(CHECKED_KEY)) || now

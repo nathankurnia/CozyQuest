@@ -13,6 +13,7 @@ import type {
   Category,
   CategoryId,
   DailyEntry,
+  FocusEntry,
   NewPlannerEvent,
   NewPlannerTask,
   PlannerData,
@@ -41,6 +42,8 @@ interface PlannerContextValue {
   tasks: PlannerTask[]
   updateDay: (date: string, patch: Partial<DailyEntry>) => void
   updatePreferences: (patch: Partial<Preferences>) => Promise<void>
+  /** Adds focused time to the history, once for each entry. */
+  recordFocus: (entry: FocusEntry) => void
   addEvent: (input: NewPlannerEvent) => Promise<void>
   updateEvent: (event: PlannerEvent) => Promise<void>
   deleteEvent: (event: PlannerEvent, dates?: 'one' | 'later' | 'all') => Promise<void>
@@ -56,6 +59,7 @@ const PlannerContext = createContext<PlannerContextValue | null>(null)
 
 const DEFAULT_PREFERENCES: Preferences = { name: 'Alex' }
 const PLANNER_KEY = 'planner-data'
+const FOCUS_LOG_SIZE = 2000
 
 export function PlannerProvider({
   children,
@@ -140,6 +144,12 @@ export function PlannerProvider({
     [mutate, repository],
   )
 
+  const recordFocus = useCallback((entry: FocusEntry) => void update((d) => {
+    const log = d.preferences.focusLog ?? []
+    return log.some((e) => e.id === entry.id) ? d
+      : { ...d, preferences: { ...d.preferences, focusLog: [...log, entry].slice(-FOCUS_LOG_SIZE) } }
+  }), [update])
+
   const value = useMemo<PlannerContextValue>(() => {
     const lastYear = Math.max(Number(today.slice(0, 4)) + YEARS_AHEAD, Number(selectedDate.slice(0, 4)) + 1)
     const categories = [...PLANNER_CATEGORIES, ...(preferences.categories ?? [])]
@@ -184,6 +194,7 @@ export function PlannerProvider({
         } }
       })),
       updatePreferences,
+      recordFocus,
       addEvent: async (input) => {
         const created = await repository.createEvent(input)
         await update((d) => ({ ...d, events: [...d.events, created] }))
@@ -238,7 +249,7 @@ export function PlannerProvider({
         void update((d) => ({ ...fresh, preferences: d.preferences }))
       },
     }
-  }, [data, error, isLoading, preferences, repository, selectedDate, setSelectedDate, today, update, updatePreferences])
+  }, [data, error, isLoading, preferences, recordFocus, repository, selectedDate, setSelectedDate, today, update, updatePreferences])
 
   return <PlannerContext.Provider value={value}>{children}</PlannerContext.Provider>
 }

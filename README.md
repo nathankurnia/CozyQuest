@@ -34,9 +34,15 @@ Every change is saved in the app and then copied to `cozyquest-backup.json` on t
 
 Restore a backup in Settings, or on the welcome screen of a new installation.
 
-## Gmail
+## Mail
 
-The **Mail** page and the dashboard show your Gmail inbox, unread mail and the messages Gmail marks as important. CozyQuest asks only for permission to read mail: it cannot send, change or delete anything. Messages open without scripts, and images from the internet stay hidden until you choose **Show images**, so senders cannot track when you read them. Mail is not stored in backups.
+The **Mail** page shows your Gmail and Outlook inboxes, with unread, important and starred messages; the dashboard shows the important ones. Important means marked by Gmail, or sent with high importance in Outlook. CozyQuest asks only for permission to read mail: it cannot send, change or delete anything. Messages open without scripts, and images from the internet stay hidden until you choose **Show images**, so senders cannot track when you read them. Mail is not stored in backups.
+
+You can connect several accounts under **Settings → Mail accounts**. The Mail page shows them together or one at a time.
+
+Select the star beside a message to keep it under **Starred**. Messages starred in Gmail or flagged in your Outlook inbox are there too. Stars you set in CozyQuest stay on this device: they do not change Gmail or Outlook, and are not in backups.
+
+### Gmail setup
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and enable the **Gmail API**.
 2. Under **Google Auth Platform**, set up the consent screen for **External** users, add the scope `https://www.googleapis.com/auth/gmail.readonly`, and add each Gmail address that may sign in under **Audience → Test users**. Without Google's verification, only test users (up to 100) can connect.
@@ -53,13 +59,28 @@ The **Mail** page and the dashboard show your Gmail inbox, unread mail and the m
    GOOGLE_DESKTOP_CLIENT_SECRET=your_desktop_client_secret
    ```
 
-In the browser, Google's sign-in lasts an hour; after that, select **Reconnect Gmail**. The Windows app renews it by itself, but while the Google app is in testing, Google ends that sign-in after 7 days. The iOS app cannot connect Gmail yet.
+In the browser, Google's sign-in lasts an hour; after that, select **Reconnect**. The Windows app renews it by itself, but while the Google app is in testing, Google ends that sign-in after 7 days. The iOS app cannot connect mail yet.
+
+### Outlook setup (Windows app only)
+
+1. In the [Microsoft Entra admin center](https://entra.microsoft.com/), open **Entra ID → App registrations → New registration**. Microsoft asks for an Azure account for this.
+2. Under **Supported account types**, choose **Any Entra ID Tenant + Personal Microsoft accounts**, then register the app.
+3. Under **Authentication**, add the platform **Mobile and desktop applications** with the redirect URI `http://localhost`, exactly like that.
+4. Copy the **Application (client) ID** to `.env.local` and run `npm run native:windows`. There is no secret.
+
+   ```sh
+   MICROSOFT_DESKTOP_CLIENT_ID=your_application_client_id
+   ```
+
+CozyQuest asks for `Mail.Read` and `User.Read`. Work and school accounts may need approval from their administrator.
 
 ## Spotify player
 
 Shows the current song with previous, play/pause and next. It controls Spotify on whichever device is already playing; it does not play audio itself. The player also has seek, shuffle, repeat and likes, with volume, devices and the queue under **Controls**. **Your songs** opens the Music page, where you can play your Liked Songs and playlists, search, see your recent and top music, and create a private focus playlist. Spotify may not share the songs of some playlists made by others.
 
-**Focus sessions** (Dashboard and Music) run a timer that plays a playlist and pauses it for breaks. Start one from today's schedule to use the playlist of that event's category. Choose playlists by category, or by theme and time of day, on the Music page. The daily planner can keep a **song of the day**.
+**Focus sessions** (Focus, Dashboard and Music) run a timer that plays a playlist and pauses it for breaks. Start one from an event in today's schedule or from a task to use the playlist of its category. **More options** has long breaks, a number of rounds, a full screen view and holding event reminders until the break. In the Windows app you can also block apps: they are minimized, never closed, while a round runs.
+
+The **Focus** page shows your focused time by day, your streak and recent rounds. Rounds of five minutes or more earn coins and XP while productivity rewards are on. The history is part of your backup. Choose playlists by category, or by theme and time of day, on the Music page. The daily planner can keep a **song of the day**.
 
  The owner of the Spotify developer app needs Premium, and so does anyone using the playback controls.
 

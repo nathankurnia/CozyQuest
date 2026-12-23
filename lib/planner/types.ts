@@ -70,7 +70,37 @@ export interface MusicPreferences {
   scenes?: Record<string, PlaylistPick>
 }
 
+/** Focused time, saved when a round ends, is skipped or is stopped. */
+export interface FocusEntry {
+  id: string
+  /** Local date of the end. */
+  date: string
+  /** Timestamp of the end. */
+  at: number
+  minutes: number
+  label: string
+  categoryId?: CategoryId
+  taskId?: string
+}
+/** `name` is the Windows process, such as "chrome". */
+export interface BlockedApp { name: string; label: string }
+export interface FocusPreferences {
+  longBreakMinutes?: number
+  /** Rounds before a long break, or 0 for none. */
+  longEvery?: number
+  /** Rounds in a session, or 0 to go on until stopped. */
+  goal?: number
+  /** Holds event reminders until the round ends. */
+  quiet?: boolean
+  /** Opens the full screen when a session starts. */
+  screen?: boolean
+  blocked?: BlockedApp[]
+}
+
 export interface Preferences {
+  focusMode?: FocusPreferences
+  /** Oldest first. */
+  focusLog?: FocusEntry[]
   glassOpacity?: number
   /** On unless set to false. */
   notifications?: boolean

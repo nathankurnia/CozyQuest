@@ -5,11 +5,13 @@ const fs = require('node:fs')
 const {pathToFileURL} = require('node:url')
 const {authorizeSpotify} = require('./spotify-auth.cjs')
 const {loadGoogle,authorizeGoogle,refreshGoogle} = require('./google-auth.cjs')
+const {loadMicrosoft,authorizeMicrosoft,refreshMicrosoft} = require('./microsoft-auth.cjs')
+const {listApps,createBlocker} = require('./app-blocker.cjs')
 protocol.registerSchemesAsPrivileged([{scheme:'cozy',privileges:{standard:true,secure:true,supportFetchAPI:true}}])
 const origin='cozy://planner'
 const root=path.join(__dirname,'ui')
 const backupName=/^cozyquest-backup(-previous|-\d{4}-\d{2}-\d{2})?\.json$/
-const keys=new Set(['cozyquest-planner-v1','cozyquest-game-v1','cozyquest-spotify-v1','cozyquest-gmail-v1'])
+const keys=new Set(['cozyquest-planner-v1','cozyquest-game-v1','cozyquest-spotify-v1','cozyquest-gmail-v1','cozyquest-mail-stars-v1','cozyquest-focus-v1'])
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   let window,db
@@ -68,18 +70,30 @@ else {
       if(typeof name!=='string'||!backupName.test(name))throw Error('Access denied')
       return run(path.join(backups,name),text)
     })
-    const google=loadGoogle(__dirname)
-    ipcMain.handle('gmail:available',event=>{if(!trusted(event))throw Error('Access denied');return !!google})
-    ipcMain.handle('gmail:authorize',async (event,hint)=>{
-      if(!trusted(event)||!google||typeof hint!=='string')throw Error('Access denied')
-      const result=await authorizeGoogle(google,hint,url=>shell.openExternal(url))
-      if(!window.isDestroyed()){if(window.isMinimized())window.restore();window.focus()}
-      return result
+    const blocker=createBlocker(name=>{if(!window.isDestroyed())window.webContents.send('blocker:blocked',name)})
+    app.on('will-quit',()=>blocker.stop())
+    const blockerActions={apps:()=>listApps(),start:names=>blocker.start(names),stop:()=>blocker.stop()}
+    for(const [action,run] of Object.entries(blockerActions)) ipcMain.handle('blocker:'+action,(event,names)=>{
+      if(!trusted(event))throw Error('Access denied')
+      return run(names)
     })
-    ipcMain.handle('gmail:refresh',(event,token)=>{
-      if(!trusted(event)||!google||typeof token!=='string')throw Error('Access denied')
-      return refreshGoogle(google,token)
-    })
+    const mail=[
+      ['gmail',loadGoogle(__dirname),authorizeGoogle,refreshGoogle],
+      ['outlook',loadMicrosoft(__dirname),authorizeMicrosoft,refreshMicrosoft]
+    ]
+    for(const [name,config,authorize,refresh] of mail){
+      ipcMain.handle(name+':available',event=>{if(!trusted(event))throw Error('Access denied');return !!config})
+      ipcMain.handle(name+':authorize',async (event,hint)=>{
+        if(!trusted(event)||!config||typeof hint!=='string')throw Error('Access denied')
+        const result=await authorize(config,hint,url=>shell.openExternal(url))
+        if(!window.isDestroyed()){if(window.isMinimized())window.restore();window.focus()}
+        return result
+      })
+      ipcMain.handle(name+':refresh',(event,token)=>{
+        if(!trusted(event)||!config||typeof token!=='string')throw Error('Access denied')
+        return refresh(config,token)
+      })
+    }
     ipcMain.handle('spotify:authorize',async (event,query)=>{
       if(event.senderFrame!==window.webContents.mainFrame || !event.senderFrame.url.startsWith(origin+'/') || typeof query!=='string') throw Error('Access denied')
       const result=await authorizeSpotify(query,url=>shell.openExternal(url))

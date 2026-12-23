@@ -8,7 +8,7 @@ import { usePlanner } from '@/components/planner/planner-provider'
 import { Button } from '@/components/ui/button'
 import { scenePlaylist } from '@/lib/planner/music'
 import {
-  getSpotifyDevices, getSpotifyQueue, isSpotifySaved, saveToSpotify, spotifyConfigured,
+  getSpotifyDevices, getSpotifyQueue, isSpotifySaved, previewSpotifyVolume, saveToSpotify, spotifyConfigured,
   type NowPlaying, type SpotifyRepeat,
 } from '@/lib/spotify'
 import { cn } from '@/lib/utils'
@@ -182,7 +182,8 @@ function MoreControls({ spotify, playing }: { spotify: ReturnType<typeof useSpot
       {playing?.volume != null && (
         <div className="flex items-center gap-2">
           <Volume2 className="size-4 shrink-0" aria-hidden="true" />
-          <CommitSlider label="Volume" value={playing.volume} max={100} text={(value) => `${value}%`} onCommit={spotify.setVolume} />
+          <CommitSlider label="Volume" value={playing.volume} max={100} text={(value) => `${value}%`}
+            onDrag={previewSpotifyVolume} onCommit={spotify.setVolume} />
         </div>
       )}
       <label className="grid gap-1 font-bold">

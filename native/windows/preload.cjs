@@ -13,9 +13,19 @@ contextBridge.exposeInMainWorld('cozyBackup',{
   remove:name=>ipcRenderer.invoke('backup:remove',name),
   open:()=>ipcRenderer.invoke('backup:open')
 })
-contextBridge.exposeInMainWorld('cozyGmail',{
-  available:()=>ipcRenderer.invoke('gmail:available'),
-  authorize:hint=>ipcRenderer.invoke('gmail:authorize',hint),
-  refresh:token=>ipcRenderer.invoke('gmail:refresh',token)
+for(const [name,channel] of [['cozyGmail','gmail'],['cozyOutlook','outlook']]) contextBridge.exposeInMainWorld(name,{
+  available:()=>ipcRenderer.invoke(channel+':available'),
+  authorize:hint=>ipcRenderer.invoke(channel+':authorize',hint),
+  refresh:token=>ipcRenderer.invoke(channel+':refresh',token)
 })
 contextBridge.exposeInMainWorld('cozyAdmin',{ verify:({password})=>ipcRenderer.invoke('admin:verify',password) })
+contextBridge.exposeInMainWorld('cozyBlocker',{
+  apps:()=>ipcRenderer.invoke('blocker:apps'),
+  start:names=>ipcRenderer.invoke('blocker:start',names),
+  stop:()=>ipcRenderer.invoke('blocker:stop'),
+  onBlocked:listener=>{
+    const forward=(_event,name)=>listener(name)
+    ipcRenderer.on('blocker:blocked',forward)
+    return ()=>{ipcRenderer.off('blocker:blocked',forward)}
+  }
+})

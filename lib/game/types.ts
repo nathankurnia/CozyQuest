@@ -5,7 +5,7 @@ export type Furniture = { id: string; name: string; icon: string; price: number;
 export type PlacedFurniture = { instanceId: string; furnitureId: string; x: number; y: number; rotation: 0 | 1 }
 export type Appearance = { eyeSpacing?: number; artFace?: string; artHair?: string; artEyes?: string; artRoom?: string; name: string; skin: string; hair: string; hairstyle: string; eyes: string; outfit: string; accessory: string }
 export type LedgerEntry = { id: string; kind: 'earn' | 'spend'; amount: number; label: string; date: string }
-export type GameData = { version: 1; enabled: boolean; coins: number; xp: number; appearance: Appearance; tier: HousingTier; theme: ThemeId; inventory: Record<string, number>; placed: PlacedFurniture[]; rewardedTaskIds: string[]; claimedQuestIds: string[]; ledger: LedgerEntry[] }
+export type GameData = { version: 1; enabled: boolean; coins: number; xp: number; appearance: Appearance; tier: HousingTier; theme: ThemeId; inventory: Record<string, number>; placed: PlacedFurniture[]; rewardedTaskIds: string[]; rewardedFocusIds?: string[]; claimedQuestIds: string[]; ledger: LedgerEntry[] }
 export const TIERS = [
   { id: 1, name: 'Starter Room', cost: 0, level: 1, columns: 6, rows: 6 },
   { id: 2, name: 'Studio Apartment', cost: 250, level: 2, columns: 8, rows: 8 },

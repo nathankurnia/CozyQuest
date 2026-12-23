@@ -14,4 +14,7 @@ fs.cpSync('.native-build/out',path.join(app,'ui'),{recursive:true})
 const {GOOGLE_DESKTOP_CLIENT_ID:clientId,GOOGLE_DESKTOP_CLIENT_SECRET:clientSecret}=process.env
 if(clientId&&clientSecret)fs.writeFileSync(path.join(app,'google.json'),JSON.stringify({clientId,clientSecret}))
 else console.warn('No Google desktop client: the Windows app will not connect Gmail.')
-
+// Microsoft's desktop client has no secret.
+const microsoftId=process.env.MICROSOFT_DESKTOP_CLIENT_ID
+if(microsoftId)fs.writeFileSync(path.join(app,'microsoft.json'),JSON.stringify({clientId:microsoftId}))
+else console.warn('No Microsoft desktop client: the Windows app will not connect Outlook.')

@@ -12,6 +12,8 @@ export interface MailSummary {
   unread: boolean
   important: boolean
   starred: boolean
+  /** The page of this message on the web, when the service gives one. */
+  link?: string
 }
 export interface MailMessage extends MailSummary {
   to: string
